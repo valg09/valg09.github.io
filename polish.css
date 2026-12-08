@@ -1,0 +1,118 @@
+/* Gentle refinements for the original navy-and-blue portfolio.
+   The original style.css, page structure, and content remain intact. */
+:root {
+    --polish-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html { scroll-padding-top: 95px; }
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--accent-light);
+    outline-offset: 4px;
+}
+
+.nav-links a {
+    transition: color 0.24s ease, border-color 0.24s ease;
+}
+
+.btn,
+.social-icon,
+.project-card,
+.medium-card,
+.footer-social a,
+.scroll-top {
+    transition-property: color, background-color, border-color, transform, box-shadow, opacity;
+    transition-duration: 0.3s;
+    transition-timing-function: var(--polish-ease);
+}
+
+.skill-category,
+.hero-photo,
+.section-card {
+    transition-timing-function: var(--polish-ease);
+}
+
+/* Preserve the original moving skills/AWS bar and its 40-second pace. */
+.marquee-content {
+    animation-name: smoothMarqueeScroll;
+}
+
+@keyframes smoothMarqueeScroll {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Avoid horizontal overflow on narrow screens without changing the layout. */
+@media (max-width: 700px) {
+    .resume-container,
+    .page-container {
+        width: calc(100% - 24px);
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .section-card {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .nav-links a { font-size: 14px; }
+}
+
+/* Content remains visible for people who prefer less motion or disable scripts. */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hero, .marquee-content, .status-dot::before { animation: none; }
+    .fade-in { opacity: 1; transform: none; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+
+@media (scripting: none) {
+    .fade-in { opacity: 1; transform: none; }
+}
+
+/* Project overview links and intentionally non-interactive cards. */
+.portfolio-group { margin-top: 32px; }
+.portfolio-group h2 { color: var(--text); font-size: 1.2rem; margin-bottom: 16px; }
+.portfolio-grid { margin-top: 0; }
+.portfolio-grid .project-card { min-width: 0; }
+.portfolio-grid .project-card h3 { display: block; overflow-wrap: anywhere; }
+.portfolio-grid .project-label {
+    display: inline-block;
+    margin-top: 18px;
+    color: var(--accent-light);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+.portfolio-grid .project-card--unavailable {
+    background: #172334;
+    border-color: #475569;
+    cursor: default;
+}
+.portfolio-grid .project-card--unavailable::before { display: none; }
+.portfolio-grid .project-card--unavailable h3 { color: #cbd5e1; }
+.portfolio-grid .project-card--unavailable p,
+.portfolio-grid .project-card--unavailable .project-label { color: #aebdce !important; }
+.portfolio-grid .project-card--unavailable:hover {
+    border-color: #475569;
+    box-shadow: none;
+    transform: none;
+}
+.portfolio-overview .portfolio-eyebrow {
+    color: var(--accent-light);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+.portfolio-overview .portfolio-back {
+    display: inline-block;
+    margin-top: 14px;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+.portfolio-overview-heading {
+    color: var(--text);
+    font-size: 1.15rem;
+    margin: 24px 0 12px;
+}
