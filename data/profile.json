@@ -1,0 +1,139 @@
+{
+  "name": "Gilbson Val",
+  "location": "Hillside, NJ",
+  "title": "IT Support · Cloud Operations · Infrastructure",
+  "email": "gval0209@gmail.com",
+  "phone": "908-937-2423",
+  "linkedin": "https://www.linkedin.com/in/gilbson-val1/",
+  "github": "https://github.com/valg09",
+  "medium": "https://medium.com/@gval0209",
+  "intro": "I bring experience across user support, enterprise infrastructure, and systems analysis to solving practical technology problems.",
+  "summary": "IT professional with experience in regulated enterprise infrastructure, systems administration, and Tier 1/2 support. Hands-on with AWS, Windows, Linux, networking, and Bash. Applies troubleshooting, root-cause analysis, documentation, and customer service to support reliable operations.",
+  "about": "I'm a Haitian-born IT professional who enjoys solving problems and making technology easier to use. Outside of tech, I'm into fitness, cooking, and movies.",
+  "skills": [
+    {
+      "name": "Cloud",
+      "items": "AWS, EC2, VPC, S3, IAM, CloudWatch, AWS Management Console"
+    },
+    {
+      "name": "IT operations & support",
+      "items": "Tier 1/2 support, troubleshooting, root-cause analysis, technical documentation, VPN troubleshooting, remote support"
+    },
+    {
+      "name": "Systems & networking",
+      "items": "Windows, Linux, macOS, Active Directory, TCP/IP, DNS, DHCP, SSH, VMware"
+    },
+    {
+      "name": "Automation & collaboration",
+      "items": "Bash, Python, Git, GitHub, TeamDynamix, Jira, Confluence"
+    },
+    {
+      "name": "Microsoft & desktop tools",
+      "items": "Microsoft 365, Outlook, Teams, Remote Desktop, Quick Assist, MFA, device imaging, SCCM, Autopilot"
+    },
+    {
+      "name": "Additional tools · familiar",
+      "items": "PowerShell, ServiceNow, Microsoft Entra ID / Azure AD, Microsoft Intune, Group Policy"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "AWS Certified Cloud Practitioner",
+      "status": "Earned"
+    },
+    {
+      "name": "CompTIA ITF+",
+      "status": "Earned"
+    }
+  ],
+  "experience": [
+    {
+      "company": "Upwork",
+      "location": "Remote · Independent",
+      "role": "IT Support Specialist",
+      "dates": "Sep 2023 – Present",
+      "bullets": [
+        "Delivered Tier 1/2 remote support across Windows, Linux, and macOS",
+        "Resolved hardware, software, network, and Active Directory issues, reducing end-user downtime",
+        "Documented resolutions and delivered clear, actionable solutions to clients"
+      ]
+    },
+    {
+      "company": "Sepal AI",
+      "location": "Remote · Contract",
+      "role": "Systems Analyst",
+      "dates": "Nov 2025 – Apr 2026",
+      "bullets": [
+        "Developed professional benchmarks for AI research using infrastructure and systems practitioner experience",
+        "Trained and refined production AI models, contributing to a team delivery of 118 completed tasks",
+        "Managed task submissions, communication, and billing via Feather, Slack, and Deel"
+      ]
+    },
+    {
+      "company": "Citigroup",
+      "location": "New York, NY",
+      "role": "Technology Programmer Analyst · Global Functions Technology",
+      "dates": "Jul 2022 – Jul 2023",
+      "bullets": [
+        "Migrated DataBridge from Struts to Spring Boot Java API and maintained CI/CD pipelines using TeamCity, Maven, and Gradle",
+        "Executed complex SQL queries on Oracle databases across multiple environments to ensure data integrity and optimize performance",
+        "Conducted root-cause analysis on production incidents, implementing preventative measures that strengthened system reliability and performance"
+      ]
+    },
+    {
+      "company": "Citigroup",
+      "location": "New York, NY",
+      "role": "Performance Management Analyst · Operations and Technology Risk & Control",
+      "dates": "Jul 2021 – Jul 2022",
+      "bullets": [
+        "Reduced executive reporting turnaround times by 30% by developing automated Power BI and IBM Cognos dashboards",
+        "Mapped system data flows across 90+ countries to assess operational and regulatory impact, strengthening governance and risk controls",
+        "Applied data privacy and security regulations to reinforce secure infrastructure operations and cybersecurity protocols"
+      ]
+    },
+    {
+      "company": "Citigroup",
+      "location": "New York, NY",
+      "role": "Enterprise Infrastructure Operations Technology · Summer Analyst",
+      "dates": "Jun 2020 – Aug 2020",
+      "bullets": [
+        "Converted raw operational data into Power BI dashboards and scorecards to monitor system KPIs and availability trends",
+        "Participated in process improvement initiatives, contributing to documentation and standardization of infrastructure operations"
+      ]
+    },
+    {
+      "company": "The College of New Jersey",
+      "location": "Ewing, NJ",
+      "role": "User Support Specialist",
+      "dates": "Sep 2018 – May 2020",
+      "bullets": [
+        "Resolved approximately 1,120 Tier 1/2 tickets for faculty, staff, and students through TeamDynamix, maintaining high customer satisfaction",
+        "Installed, configured, and troubleshot LAN connectivity, software applications, operating systems, and peripheral devices"
+      ]
+    },
+    {
+      "company": "Union County Magnet High School",
+      "location": "Scotch Plains, NJ",
+      "role": "Student Technology Intern",
+      "dates": "Jun 2016 – Jun 2017",
+      "bullets": [
+        "Resolved hardware and software issues across Windows and Mac environments, including desktops, laptops, printers, Office 365 applications, and audio/visual equipment",
+        "Assisted with work order requests using the SchoolDude ticketing system, gaining hands-on experience with service desk workflows and best practices"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Per Scholas",
+      "program": "AWS re/Start",
+      "dates": "Aug 2026 – Dec 2026",
+      "detail": "Training in AWS core services, cloud architecture, security, Linux, networking, Python, and AI prompt engineering."
+    },
+    {
+      "institution": "The College of New Jersey",
+      "program": "B.S. in Finance · Minor in Computer Science",
+      "dates": "2017 – 2021",
+      "detail": ""
+    }
+  ]
+}
