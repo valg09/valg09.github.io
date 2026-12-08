@@ -1,7 +1,51 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Writing | Gilbson Val</title><meta name="description" content="Writing and learning notes."><link rel="stylesheet" href="style.css"></head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="wrap header-inner"><a class="logo" href="index.html" aria-label="Gilbson Val home"><span class="logo-mark" aria-hidden="true">GV</span><span class="logo-name">Gilbson Val</span></a><nav class="nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="resume.html">Resume</a><a href="projects.html">Projects</a><a href="blog.html" aria-current="page">Writing</a></nav></div></header>
-<main id="main"><div class="page-head"><div class="wrap"><p class="eyebrow">Notes &amp; writing</p><h1>Writing</h1><p>Thoughts and learning notes on cloud, technology, and career development.</p></div></div><section class="page-content"><div class="wrap"><article class="writing-card"><p class="eyebrow">Find me on Medium</p><h2>Learning in public.</h2><p>Visit my Medium profile for writing and updates.</p><a class="button primary" href="https://medium.com/@gval0209" rel="noopener noreferrer">Visit Medium</a></article></div></section></main>
-<footer class="footer"><div class="wrap footer-inner"><p>© 2026 Gilbson Val · Built with care.</p><div class="footer-links"><a href="https://www.linkedin.com/in/gilbson-val1/" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/valg09" rel="noopener noreferrer">GitHub</a><a href="https://medium.com/@gval0209" rel="noopener noreferrer">Medium</a><a href="mailto:gval0209@gmail.com">Email</a></div></div></footer></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gilbson Val — Blog</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="polish.css" />
+</head>
+<body>
+
+    <div class="scroll-progress"></div>
+
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">GV</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="resume.html">Resume</a></li>
+                <li><a href="projects.html">Projects</a></li>
+                <li><a href="blog.html" class="active">Blog</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <h1>Blog</h1>
+        <hr />
+        <p><strong>Coming soon!</strong></p>
+        <p>This page will feature my thoughts, learning reflections, and technical write-ups on cloud computing, IT infrastructure, and career development.</p>
+        <p>
+            I also write on Medium. Follow me there for regular posts:
+            <a href="https://medium.com/@yourhandle" target="_blank">medium.com/@yourhandle</a>
+        </p>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Gilbson Val. Built with HTML &amp; CSS.</p>
+    </footer>
+
+    <script>
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.body.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            document.querySelector('.scroll-progress').style.width = progress + '%';
+        });
+    </script>
+
+</body>
+</html>
