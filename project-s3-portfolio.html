@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta content="default-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy">
+    <meta name="referrer" content="same-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Website — Gilbson Val</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="polish.css">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA1NiIgZmlsbD0ibm9uZSI+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjU0IiByeD0iMTUiIGZpbGw9IiMyMDRGQkMiLz4KICA8cGF0aCBkPSJNMjcgMTljLTItMy01LTQtOC00YTEyIDEyIDAgMSAwIDggMjF2LTdoLTgiIHN0cm9rZT0iI0ZGRiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Im0zMiAxNyA5IDIxIDktMjFoNCIgc3Ryb2tlPSIjRkZGIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTQwIDQ0aDlhNSA1IDAgMCAwIDUtNXYtNSIgc3Ryb2tlPSIjRkZDMDhBIiBzdHJva2Utd2lkdGg9IjIuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iNTQiIGN5PSIzMiIgcj0iMi42IiBmaWxsPSIjRkZDMDhBIi8+Cjwvc3ZnPgo="><script defer src="site.js"></script></head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a><nav aria-label="Main navigation">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo" aria-label="Gilbson Val home"><svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 64 56" fill="none" class="brand-mark" width="42" height="37" aria-hidden="true" focusable="false">
+  <rect x="1" y="1" width="62" height="54" rx="15" fill="#204FBC"></rect>
+  <path d="M27 19c-2-3-5-4-8-4a12 12 0 1 0 8 21v-7h-8" stroke="#FFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="m32 17 9 21 9-21h4" stroke="#FFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="M40 44h9a5 5 0 0 0 5-5v-5" stroke="#FFC08A" stroke-width="2.7" stroke-linecap="round"></path>
+  <circle cx="54" cy="32" r="2.6" fill="#FFC08A"></circle>
+</svg><span>Gilbson Val</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="projects.html" class="active" aria-current="location">Projects</a></li>
+                <li><a href="experience.html">Experience</a></li>
+                <li><a href="blog.html">Writing</a></li>
+            </ul>
+        </div>
+    </nav>
+    <main class="page-container portfolio-overview" id="main-content" tabindex="-1">
+<span class="entry-marker via-projects" id="via-projects" aria-hidden="true"></span>
+<span class="entry-marker via-home" id="via-home" aria-hidden="true"></span>
+<span class="entry-marker via-story" id="via-story" aria-hidden="true"></span>
+<p class="portfolio-eyebrow"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse><path d="M3 12h18"></path></svg>How I built this site</p>
+<h1>Portfolio Website</h1>
+<hr>
+<p class="overview-lead">I built my portfolio with HTML, CSS, and JavaScript. The public site runs on GitHub Pages. I use a separate Git branch to test changes before publishing them.</p>
+<section class="site-story-section">
+    <h2>Fixing a frustrating trip back</h2>
+    <p>Opening Ubuntu Server from Writing worked. Clicking Back took you to the project catalog, even if you’d never visited it.</p>
+    <p>Each project link now identifies where you came from. The return link takes you to that spot, even with JavaScript off. With JavaScript on, the site also restores keyboard focus and keeps your project filter selected.</p>
+</section>
+<section class="site-story-section">
+    <h2>What I test before publishing</h2>
+    <p>My tests follow all 12 paths into the project overviews and check whether each return link leads back to the original card or article. That catches a link that opens the wrong page even when both pages load.</p>
+    <p>I use 15 regression tests to check navigation, accessibility and security settings. The GitHub Actions workflow runs those tests on pull requests. GitHub Pages publishes the site from the main branch.</p>
+</section>
+<section class="site-evidence" aria-labelledby="evidence-heading">
+    <h2 id="evidence-heading">See the work on GitHub</h2>
+    <ul>
+        <li>
+            <a href="https://github.com/valg09/valg09.github.io/pull/20" target="_blank" rel="noopener noreferrer">Portfolio changes · PR #20</a>
+            <p>How the catalog and project overviews evolved on a separate branch.</p>
+        </li>
+        <li>
+            <a href="https://github.com/valg09/valg09.github.io/actions/runs/37507768018" target="_blank" rel="noopener noreferrer">Successful Pages deployment</a>
+            <p>The build and deployment logs for the public site at commit <code>1674501</code>.</p>
+        </li>
+    </ul>
+</section>
+<section class="site-story-section">
+    <h2>What I plan to build next</h2>
+    <p><strong>Static hosting on AWS.</strong> I plan to serve the same HTML, CSS, and JavaScript through CloudFront, with a private Amazon S3 bucket as the origin.</p>
+    <p><strong>Project updates through a backend.</strong> I want to sign in, edit a milestone, and publish it through an API. Visitors would see the latest update without needing an account.</p>
+</section>
+<div class="return-links"><a class="portfolio-back default-return" href="projects.html">All projects</a>
+<a class="portfolio-back" data-project-return="projects" href="projects.html#open-s3-portfolio"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 5-7 7 7 7M4 12h17"></path></svg>Back to project list</a>
+<a class="portfolio-back" data-project-return="home" href="index.html#open-s3-portfolio"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 5-7 7 7 7M4 12h17"></path></svg>Back to featured projects</a>
+<a class="portfolio-back" data-project-return="story" href="index.html#site-story"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 5-7 7 7 7M4 12h17"></path></svg>Back to homepage projects</a>
+</div></main><footer><p>© 2026 Gilbson Val. Built with HTML &amp; CSS.</p></footer>
+</body>
+</html>

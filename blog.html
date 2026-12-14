@@ -1,50 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gilbson Val — Blog</title>
-    <link rel="stylesheet" href="style.css" />
-</head>
+    <meta charset="UTF-8">
+    <meta content="default-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy">
+    <meta name="referrer" content="same-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Writing — Gilbson Val</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="polish.css">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA1NiIgZmlsbD0ibm9uZSI+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjU0IiByeD0iMTUiIGZpbGw9IiMyMDRGQkMiLz4KICA8cGF0aCBkPSJNMjcgMTljLTItMy01LTQtOC00YTEyIDEyIDAgMSAwIDggMjF2LTdoLTgiIHN0cm9rZT0iI0ZGRiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Im0zMiAxNyA5IDIxIDktMjFoNCIgc3Ryb2tlPSIjRkZGIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTQwIDQ0aDlhNSA1IDAgMCAwIDUtNXYtNSIgc3Ryb2tlPSIjRkZDMDhBIiBzdHJva2Utd2lkdGg9IjIuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iNTQiIGN5PSIzMiIgcj0iMi42IiBmaWxsPSIjRkZDMDhBIi8+Cjwvc3ZnPgo="><script defer src="site.js"></script></head>
 <body>
 
     <div class="scroll-progress"></div>
 
-    <nav>
+    <a class="skip-link" href="#main-content">Skip to content</a><nav aria-label="Main navigation">
         <div class="nav-container">
-            <a href="index.html" class="nav-logo">GV</a>
+            <a href="index.html" class="nav-logo" aria-label="Gilbson Val home"><svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 64 56" fill="none" class="brand-mark" width="42" height="37" aria-hidden="true" focusable="false">
+  <rect x="1" y="1" width="62" height="54" rx="15" fill="#204FBC"></rect>
+  <path d="M27 19c-2-3-5-4-8-4a12 12 0 1 0 8 21v-7h-8" stroke="#FFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="m32 17 9 21 9-21h4" stroke="#FFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="M40 44h9a5 5 0 0 0 5-5v-5" stroke="#FFC08A" stroke-width="2.7" stroke-linecap="round"></path>
+  <circle cx="54" cy="32" r="2.6" fill="#FFC08A"></circle>
+</svg><span>Gilbson Val</span></a>
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
-                <li><a href="resume.html">Resume</a></li>
                 <li><a href="projects.html">Projects</a></li>
-                <li><a href="blog.html" class="active">Blog</a></li>
+                <li><a href="experience.html">Experience</a></li>
+                <li><span class="active" aria-current="page">Writing</span></li>
             </ul>
         </div>
     </nav>
 
-    <div class="page-container">
-        <h1>Blog</h1>
-        <hr />
-        <p><strong>Coming soon!</strong></p>
-        <p>This page will feature my thoughts, learning reflections, and technical write-ups on cloud computing, IT infrastructure, and career development.</p>
-        <p>
-            I also write on Medium. Follow me there for regular posts:
-            <a href="https://medium.com/@yourhandle" target="_blank">medium.com/@yourhandle</a>
-        </p>
-    </div>
-
-    <footer>
-        <p>&copy; 2026 Gilbson Val. Built with HTML &amp; CSS.</p>
+    <main class="page-container blog-content" id="main-content" tabindex="-1"><h1>Writing</h1><hr><p>My writing focuses on cloud operations, troubleshooting, and the systems I’m learning to run at home.</p><p><a class="text-link" target="_blank" href="https://medium.com/@gval0209" rel="noopener noreferrer">Find me on Medium</a></p><section class="overview-note"><h2>Inside the lab</h2><p>The Ubuntu Server and AI: Let’s Talk overviews cover the installation work and the local AI prototype.</p><p><a class="text-link" data-project-entry="" id="open-ubuntu" href="project-ubuntu.html#via-writing">Ubuntu Server</a>  ·  <a class="text-link" data-project-entry="" id="open-ai-collaboration" href="project-ai-collaboration.html#via-writing">AI: Let’s Talk</a></p></section></main><footer>
+        <p>© 2026 Gilbson Val. Built with HTML &amp; CSS.</p>
     </footer>
 
-    <script>
-        window.addEventListener('scroll', () => {
-            const scrollTop = window.scrollY;
-            const docHeight = document.body.scrollHeight - window.innerHeight;
-            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-            document.querySelector('.scroll-progress').style.width = progress + '%';
-        });
-    </script>
+
 
 </body>
 </html>
