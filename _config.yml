@@ -1,0 +1,9 @@
+# Keep repository-only files out of branch-based GitHub Pages builds.
+exclude:
+  - README.md
+  - scripts
+  - tests
+  - dist
+  - .github
+  - .gitignore
+  - .gitattributes

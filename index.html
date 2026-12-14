@@ -1,37 +1,45 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta content="default-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy">
+    <meta name="referrer" content="same-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gilbson Val — Cloud Operations Associate</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="polish.css" />
-</head>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="polish.css">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA1NiIgZmlsbD0ibm9uZSI+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjU0IiByeD0iMTUiIGZpbGw9IiMyMDRGQkMiLz4KICA8cGF0aCBkPSJNMjcgMTljLTItMy01LTQtOC00YTEyIDEyIDAgMSAwIDggMjF2LTdoLTgiIHN0cm9rZT0iI0ZGRiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Im0zMiAxNyA5IDIxIDktMjFoNCIgc3Ryb2tlPSIjRkZGIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTQwIDQ0aDlhNSA1IDAgMCAwIDUtNXYtNSIgc3Ryb2tlPSIjRkZDMDhBIiBzdHJva2Utd2lkdGg9IjIuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iNTQiIGN5PSIzMiIgcj0iMi42IiBmaWxsPSIjRkZDMDhBIi8+Cjwvc3ZnPgo="><script defer src="site.js"></script></head>
 <body>
 
     <div class="scroll-progress"></div>
 
     <!-- ===== NAVIGATION ===== -->
-    <nav>
+    <a class="skip-link" href="#main-content">Skip to content</a><nav aria-label="Main navigation">
         <div class="nav-container">
-            <a href="index.html" class="nav-logo">GV</a>
+            <a href="index.html" class="nav-logo" aria-label="Gilbson Val home"><svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 64 56" fill="none" class="brand-mark" width="42" height="37" aria-hidden="true" focusable="false">
+  <rect x="1" y="1" width="62" height="54" rx="15" fill="#204FBC"></rect>
+  <path d="M27 19c-2-3-5-4-8-4a12 12 0 1 0 8 21v-7h-8" stroke="#FFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="m32 17 9 21 9-21h4" stroke="#FFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="M40 44h9a5 5 0 0 0 5-5v-5" stroke="#FFC08A" stroke-width="2.7" stroke-linecap="round"></path>
+  <circle cx="54" cy="32" r="2.6" fill="#FFC08A"></circle>
+</svg><span>Gilbson Val</span></a>
             <ul class="nav-links">
-                <li><a href="index.html" class="active">Home</a></li>
-                <li><a href="resume.html">Resume</a></li>
+                <li><span class="active" aria-current="page">Home</span></li>
                 <li><a href="projects.html">Projects</a></li>
-                <li><a href="blog.html">Blog</a></li>
+                <li><a href="experience.html">Experience</a></li>
+                <li><a href="blog.html">Writing</a></li>
             </ul>
         </div>
     </nav>
 
     <!-- ===== HERO ===== -->
-    <section class="hero">
-        <div class="hero-content">
-            <img src="profile.jpg" alt="Gilbson Val" class="hero-photo" />
-            <h1>Gilbson Val</h1>
+    <main id="main-content" tabindex="-1"><section class="hero">
+        <div class="hero-layout"><div class="hero-content">
+            <div class="identity"><img src="profile.jpg" alt="Gilbson Val" class="hero-photo" width="2048" height="2048" fetchpriority="high">
+            <div><h1>Gilbson Val</h1>
             <p class="hero-title">Cloud Operations Associate</p>
 
-            <div class="hero-status">
+            </div></div><div class="hero-status">
                 <span class="status-dot"></span>
                 Open to Cloud Operations opportunities
             </div>
@@ -42,51 +50,35 @@
             </p>
 
             <!-- Social icon row -->
-            <div class="social-row">
-                <a href="https://www.linkedin.com/in/gilbson-val1/" target="_blank" class="social-icon" aria-label="LinkedIn">
-                    <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                </a>
-                <a href="https://github.com/valg09" target="_blank" class="social-icon" aria-label="GitHub">
-                    <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-                </a>
-                <a href="https://medium.com/@gval0209" target="_blank" class="social-icon" aria-label="Medium">
-                    <svg viewBox="0 0 24 24"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75S24 8.83 24 12z"/></svg>
-                </a>
-                <a href="mailto:gval0209@gmail.com" class="social-icon" aria-label="Email">
-                    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                </a>
+            <div class="hero-buttons"><a class="btn btn-primary" href="projects.html"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7V5.8A1.8 1.8 0 0 1 4.8 4h4l2 2h8.4A1.8 1.8 0 0 1 21 7.8V9"></path><path d="M3 9h18l-2 10H4.5L3 9Z"></path></svg>Explore projects</a><a class="btn btn-secondary with-tip" aria-label="Request résumé" href="mailto:gval0209@gmail.com?subject=Portfolio%20r%C3%A9sum%C3%A9%20request&amp;body=Hi%20Gilbson%2C%0D%0A%0D%0ACould%20you%20send%20me%20your%20latest%20r%C3%A9sum%C3%A9%3F%0D%0A%0D%0AThank%20you%21" aria-describedby="tip-request"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="m4 7 8 6 8-6"></path></svg>Request résumé<span class="ui-tip" role="tooltip" id="tip-request">Opens a résumé request in your email app.</span></a></div><div class="social-row">
+                <a href="https://www.linkedin.com/in/gilbson-val1/" target="_blank" class="social-icon with-tip" aria-label="LinkedIn" aria-describedby="tip-social-row-linkedin" rel="noopener noreferrer">
+                    <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>
+                <span class="social-caption" aria-hidden="true">LinkedIn</span><span class="ui-tip" role="tooltip" id="tip-social-row-linkedin">View my work history on LinkedIn</span></a>
+                <a href="https://github.com/valg09" target="_blank" class="social-icon with-tip" aria-label="GitHub" aria-describedby="tip-social-row-github" rel="noopener noreferrer">
+                    <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
+                <span class="social-caption" aria-hidden="true">GitHub</span><span class="ui-tip" role="tooltip" id="tip-social-row-github">Browse my code on GitHub</span></a>
+                <a href="https://medium.com/@gval0209" target="_blank" class="social-icon with-tip" aria-label="Medium" aria-describedby="tip-social-row-medium" rel="noopener noreferrer">
+                    <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75S24 8.83 24 12z"></path></svg>
+                <span class="social-caption" aria-hidden="true">Medium</span><span class="ui-tip" role="tooltip" id="tip-social-row-medium">Read my writing on Medium</span></a>
+                <a href="mailto:gval0209@gmail.com" class="social-icon with-tip" aria-label="Email" aria-describedby="tip-social-row-email">
+                    <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"></path></svg>
+                <span class="social-caption" aria-hidden="true">Email</span><span class="ui-tip" role="tooltip" id="tip-social-row-email">Open an email to Gilbson</span></a>
             </div>
 
-            <div class="hero-buttons">
-                <a href="resume.html" class="btn btn-primary">
-                    View Resume <span class="btn-arrow">→</span>
-                </a>
-                <a href="projects.html" class="btn btn-secondary">
-                    See Projects <span class="btn-arrow">→</span>
-                </a>
             </div>
-        </div>
-    </section>
+    <aside class="work-panel" id="build-log" tabindex="-1" aria-labelledby="work-heading"><div class="work-heading"><h2 id="work-heading" class="section-label">Experience</h2><span class="network-mark" aria-hidden="true"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 18a4.5 4.5 0 0 1-1-8.9 6.5 6.5 0 0 1 12.5-.6A4.8 4.8 0 0 1 18 18H7Z"></path></svg><i></i><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="7" rx="2"></rect><rect x="3" y="14" width="18" height="7" rx="2"></rect><path d="M7 6.5h4M7 17.5h4"></path><circle cx="17" cy="6.5" r=".8" fill="currentColor"></circle><circle cx="17" cy="17.5" r=".8" fill="currentColor"></circle></svg></span></div><ul><li><a class="work-jump" href="experience.html#upwork"><span class="work-icon"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4.5h13v9H9l-4 3v-3H3v-9Z"></path><path d="M9 16.5V18h6l4 2.5V18h2V9H18"></path></svg></span><span class="work-copy"><strong>Upwork</strong><span>Remote IT support across Windows, Linux, and macOS.</span></span><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"></path></svg></a></li><li><a class="work-jump" href="experience.html#citigroup"><span class="work-icon"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="7" rx="2"></rect><rect x="3" y="14" width="18" height="7" rx="2"></rect><path d="M7 6.5h4M7 17.5h4"></path><circle cx="17" cy="6.5" r=".8" fill="currentColor"></circle><circle cx="17" cy="17.5" r=".8" fill="currentColor"></circle></svg></span><span class="work-copy"><strong>Citigroup</strong><span>Production incidents, Oracle databases, and reporting automation.</span></span><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"></path></svg></a></li><li><a class="work-jump" href="experience.html#tcnj"><span class="work-icon"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"></path></svg></span><span class="work-copy"><strong>The College of New Jersey</strong><span>Campus help desk support for students, faculty, and staff.</span></span><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"></path></svg></a></li></ul><a class="history-link" href="experience.html">View work history<svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"></path></svg></a></aside></div></section>
 
-    <!-- ===== SKILLS MARQUEE ===== -->
-    <div class="marquee">
-        <div class="marquee-content">
-            <span>AWS</span><span>EC2</span><span>S3</span><span>VPC</span><span>IAM</span>
-            <span>CloudWatch</span><span>Linux</span><span>Windows</span><span>Active Directory</span>
-            <span>Bash</span><span>Git</span><span>Troubleshooting</span><span>Root Cause Analysis</span>
-            <span>Service Desk</span><span>Documentation</span><span>RDP</span><span>Wireshark</span>
-            <span>AWS</span><span>EC2</span><span>S3</span><span>VPC</span><span>IAM</span>
-            <span>CloudWatch</span><span>Linux</span><span>Windows</span><span>Active Directory</span>
-            <span>Bash</span><span>Git</span><span>Troubleshooting</span><span>Root Cause Analysis</span>
-            <span>Service Desk</span><span>Documentation</span><span>RDP</span><span>Wireshark</span>
-        </div>
+    <div class="marquee" role="region" aria-label="Skills and areas of study">
+        <label class="skills-display">
+            <input type="checkbox" aria-label="Show all skills without scrolling">
+            <span>Show all</span>
+        </label>
+        <div class="ticker-window"><div class="marquee-content"><div class="ticker-run"><span>AWS</span><span>EC2</span><span>S3</span><span>VPC</span><span>IAM</span><span>CloudWatch</span><span>Linux</span><span>Windows</span><span>Active Directory</span><span>Bash</span><span>Git</span><span>Troubleshooting</span><span>Root Cause Analysis</span><span>Service Desk</span><span>Documentation</span><span>RDP</span><span>Wireshark</span></div><div class="ticker-run" aria-hidden="true"><span>AWS</span><span>EC2</span><span>S3</span><span>VPC</span><span>IAM</span><span>CloudWatch</span><span>Linux</span><span>Windows</span><span>Active Directory</span><span>Bash</span><span>Git</span><span>Troubleshooting</span><span>Root Cause Analysis</span><span>Service Desk</span><span>Documentation</span><span>RDP</span><span>Wireshark</span></div></div></div>
     </div>
-
-    <!-- ===== ABOUT ===== -->
     <section class="content-section fade-in">
         <div class="section-card">
-            <div class="section-label">About</div>
-            <h2>About Me</h2>
+            <h2 class="section-label">About</h2>
+
             <p>
                 I'm Gilbson — a Haitian-born IT professional with a passion for technology, fitness, and food.
                 When I'm not troubleshooting systems or studying for my next AWS certification, you'll find me
@@ -100,11 +92,10 @@
         </div>
     </section>
 
-    <!-- ===== SKILLS SNAPSHOT ===== -->
     <section class="content-section fade-in">
         <div class="section-card">
-            <div class="section-label">Skills</div>
-            <h2>Skills at a Glance</h2>
+            <h2 class="section-label">Skills</h2>
+
             <div class="skills-grid">
                 <div class="skill-category">
                     <h3>Cloud (AWS)</h3>
@@ -116,7 +107,7 @@
                 </div>
                 <div class="skill-category">
                     <h3>Networking &amp; Security</h3>
-                    <p>TCP/IP, DNS, DHCP, SSH, HTTP/HTTPS, FTP, SSL/TLS, Wireshark</p>
+                    <p>TCP/IP, DNS, DHCP, SSH, HTTP/HTTPS, FTP, SSL/TLS. Currently studying Wireshark.</p>
                 </div>
                 <div class="skill-category">
                     <h3>Systems &amp; Virtualization</h3>
@@ -134,123 +125,63 @@
         </div>
     </section>
 
+    <section class="content-section fade-in">
+        <div class="section-card">
+            <h2 class="section-label">Projects</h2>
+
+            <div class="projects-grid featured-grid"><article class="project-card project-card--overview" aria-label="Shortlist Studio | AI Career Platform"><div class="tile-front"><div class="tile-heading"><span class="icon-chip"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="7" width="19" height="13" rx="2.5"></rect><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 11a21 21 0 0 0 18 0M12 11.5v3"></path></svg></span><h3>Shortlist Studio | AI Career Platform</h3></div><p>Find roles, track applications, and tailor a résumé and cover letter to a job description.</p></div><details class="tile-disclosure"><summary class="tile-toggle" id="open-shortlist"><span class="tile-show"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="12" height="13" rx="2"></rect><path d="M9 3h8.5A2.5 2.5 0 0 1 20 5.5V15M7 9h4m-4 3h3"></path></svg>Show more</span><span class="tile-hide">Flip back</span><span class="visually-hidden"> for Shortlist Studio | AI Career Platform</span></summary><div class="tile-back"><h3 class="tile-back-title">Shortlist Studio | AI Career Platform</h3><p>I can paste a job description, review the suggested changes, and export a résumé and cover letter with my own Word templates.</p><a class="tile-overview" data-project-entry="" href="project-shortlist.html#via-home">View overview<span class="visually-hidden"> for Shortlist Studio | AI Career Platform</span></a></div></details></article>
+<article class="project-card project-card--overview" aria-label="AI: Let’s Talk"><div class="tile-front"><div class="tile-heading"><span class="icon-chip"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4.5h13v9H9l-4 3v-3H3v-9Z"></path><path d="M9 16.5V18h6l4 2.5V18h2V9H18"></path></svg></span><h3>AI: Let’s Talk</h3></div><p>Two local AI models discuss a question, challenge the first answer, and revise it using checked notes.</p></div><details class="tile-disclosure"><summary class="tile-toggle" id="open-ai-collaboration"><span class="tile-show"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="12" height="13" rx="2"></rect><path d="M9 3h8.5A2.5 2.5 0 0 1 20 5.5V15M7 9h4m-4 3h3"></path></svg>Show more</span><span class="tile-hide">Flip back</span><span class="visually-hidden"> for AI: Let’s Talk</span></summary><div class="tile-back"><h3 class="tile-back-title">AI: Let’s Talk</h3><p>The starter passed a simulated conversation. Next I’ll try a full exchange between two local models on my workstation.</p><a class="tile-overview" data-project-entry="" href="project-ai-collaboration.html#via-home">View overview<span class="visually-hidden"> for AI: Let’s Talk</span></a></div></details></article>
+<article class="project-card project-card--overview" aria-label="Portfolio Website"><div class="tile-front"><div class="tile-heading"><span class="icon-chip"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse><path d="M3 12h18"></path></svg></span><h3>Portfolio Website</h3></div><p>How I built this site, fixed project navigation, and tested changes for GitHub Pages.</p></div><details class="tile-disclosure"><summary class="tile-toggle" id="open-s3-portfolio"><span class="tile-show"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="12" height="13" rx="2"></rect><path d="M9 3h8.5A2.5 2.5 0 0 1 20 5.5V15M7 9h4m-4 3h3"></path></svg>Show more</span><span class="tile-hide">Flip back</span><span class="visually-hidden"> for Portfolio Website</span></summary><div class="tile-back"><h3 class="tile-back-title">Portfolio Website</h3><p>Follow a real navigation fix from the first bug to regression tests, then see my plans for Amazon S3 and a backend.</p><a class="tile-overview" data-project-entry="" href="project-s3-portfolio.html#via-home">View overview<span class="visually-hidden"> for Portfolio Website</span></a></div></details></article></div><div class="project-shortcuts">
+                    <a class="catalog-link" href="projects.html">Explore all 15 projects</a>
+                    <a class="catalog-link" id="site-story" data-project-entry="" href="project-s3-portfolio.html#via-story">How I built this site</a>
+                </div></div>
+    </section>
+
+    <section class="content-section fade-in">
+        <div class="section-card"><h2 class="section-label">Writing</h2><p>Cloud operations, IT support, and what I’m learning in the lab.</p><p class="medium-link"><a href="blog.html">Browse my writing</a></p></div></section>
+
+    </main><!-- ===== SKILLS MARQUEE ===== -->
+    <!-- ===== ABOUT ===== -->
+    <!-- ===== SKILLS SNAPSHOT ===== -->
     <!-- ===== FEATURED PROJECTS ===== -->
-    <section class="content-section fade-in">
-        <div class="section-card">
-            <div class="section-label">Projects</div>
-            <h2>Featured Projects</h2>
-            <div class="projects-grid">
-                <a href="projects.html" class="project-card">
-                    <h3>
-                        S3 Static Website Hosting
-                        <svg class="external-icon" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
-                    </h3>
-                    <p>Personal project hosting a static website on Amazon S3 with planned backend integration, visitor tracking, and Application Load Balancer configuration.</p>
-                </a>
-                <a href="projects.html" class="project-card">
-                    <h3>
-                        More Coming Soon
-                        <svg class="external-icon" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
-                    </h3>
-                    <p>Hands-on AWS sandbox environments, automation scripts, and homelab setups are in progress. Check the projects page for updates.</p>
-                </a>
-            </div>
-        </div>
-    </section>
-
     <!-- ===== MEDIUM ARTICLES ===== -->
-    <section class="content-section fade-in">
-        <div class="section-card">
-            <div class="section-label">Writing</div>
-            <h2>From My Medium</h2>
-            <p class="section-subtitle">Thoughts on cloud, IT, and the journey into tech.</p>
-            <div class="medium-grid">
-                <a href="https://medium.com/@gval0209" target="_blank" class="medium-card">
-                    <span class="badge">Article</span>
-                    <h3 style="margin-top:12px;">Your first Medium article will appear here</h3>
-                    <p>Replace this card with your actual Medium post link.</p>
-                </a>
-                <a href="https://medium.com/@gval0209" target="_blank" class="medium-card">
-                    <span class="badge">Article</span>
-                    <h3 style="margin-top:12px;">Your second article will appear here</h3>
-                    <p>Replace this card with your actual Medium post link.</p>
-                </a>
-                <a href="https://medium.com/@gval0209" target="_blank" class="medium-card">
-                    <span class="badge">Article</span>
-                    <h3 style="margin-top:12px;">Your third article will appear here</h3>
-                    <p>Replace this card with your actual Medium post link.</p>
-                </a>
-            </div>
-            <p class="medium-link">
-                <a href="https://medium.com/@gval0209" target="_blank">View all on Medium <span class="btn-arrow">→</span></a>
-            </p>
-        </div>
-    </section>
-
     <!-- ===== FOOTER ===== -->
     <footer>
         <div class="footer-container">
             <div class="footer-brand">GV</div>
             <div class="footer-links">
                 <a href="index.html">Home</a>
-                <a href="resume.html">Resume</a>
                 <a href="projects.html">Projects</a>
-                <a href="blog.html">Blog</a>
+                <a href="experience.html">Experience</a>
+                <a href="blog.html">Writing</a>
             </div>
             <div class="footer-social">
-                <a href="https://www.linkedin.com/in/gilbson-val1/" target="_blank" aria-label="LinkedIn">
-                    <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                </a>
-                <a href="https://github.com/valg09" target="_blank" aria-label="GitHub">
-                    <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-                </a>
-                <a href="https://medium.com/@gval0209" target="_blank" aria-label="Medium">
-                    <svg viewBox="0 0 24 24"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75S24 8.83 24 12z"/></svg>
-                </a>
-                <a href="mailto:gval0209@gmail.com" aria-label="Email">
-                    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                </a>
+                <a href="https://www.linkedin.com/in/gilbson-val1/" target="_blank" aria-label="LinkedIn" class="with-tip" aria-describedby="tip-footer-social-linkedin" rel="noopener noreferrer">
+                    <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>
+                <span class="social-caption" aria-hidden="true">LinkedIn</span><span class="ui-tip" role="tooltip" id="tip-footer-social-linkedin">View my work history on LinkedIn</span></a>
+                <a href="https://github.com/valg09" target="_blank" aria-label="GitHub" class="with-tip" aria-describedby="tip-footer-social-github" rel="noopener noreferrer">
+                    <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
+                <span class="social-caption" aria-hidden="true">GitHub</span><span class="ui-tip" role="tooltip" id="tip-footer-social-github">Browse my code on GitHub</span></a>
+                <a href="https://medium.com/@gval0209" target="_blank" aria-label="Medium" class="with-tip" aria-describedby="tip-footer-social-medium" rel="noopener noreferrer">
+                    <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75S24 8.83 24 12z"></path></svg>
+                <span class="social-caption" aria-hidden="true">Medium</span><span class="ui-tip" role="tooltip" id="tip-footer-social-medium">Read my writing on Medium</span></a>
+                <a href="mailto:gval0209@gmail.com" aria-label="Email" class="with-tip" aria-describedby="tip-footer-social-email">
+                    <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"></path></svg>
+                <span class="social-caption" aria-hidden="true">Email</span><span class="ui-tip" role="tooltip" id="tip-footer-social-email">Open an email to Gilbson</span></a>
             </div>
         </div>
         <div class="footer-bottom">
-            <span>&copy; 2026 Gilbson Val. All rights reserved.</span>
-            <span>Last updated: October 2026</span>
+            <span>© 2026 Gilbson Val. All rights reserved.</span>
+            <span>Updated December 2026</span>
         </div>
     </footer>
 
     <!-- ===== SCROLL TO TOP ===== -->
-    <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">
-        <svg viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
-    </button>
+    <button class="scroll-top with-tip" id="scrollTop" aria-label="Scroll to top" type="button" hidden="" aria-describedby="tip-top">
+        <svg viewbox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"></path></svg>
+    <span class="ui-tip" role="tooltip" id="tip-top">Back to the top</span></button>
 
-    <script>
-        // Scroll progress
-        window.addEventListener('scroll', () => {
-            const scrollTop = window.scrollY;
-            const docHeight = document.body.scrollHeight - window.innerHeight;
-            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-            document.querySelector('.scroll-progress').style.width = progress + '%';
 
-            // Scroll-to-top visibility
-            const btn = document.getElementById('scrollTop');
-            if (scrollTop > 400) btn.classList.add('visible');
-            else btn.classList.remove('visible');
-        });
-
-        // Scroll to top
-        document.getElementById('scrollTop').addEventListener('click', () => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
-        // Fade-in on scroll
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) entry.target.classList.add('visible');
-            });
-        }, { threshold: 0.15 });
-
-        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-    </script>
 
 </body>
 </html>

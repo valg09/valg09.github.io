@@ -1,0 +1,236 @@
+"""Check the public site and optionally stage a clean release with Python 3.10+."""
+
+import argparse
+import shutil
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import unquote, urlsplit
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGES = (
+    "index.html",
+    "experience.html",
+    "projects.html",
+    "blog.html",
+    "project-ai-collaboration.html",
+    "project-cloud-workshop.html",
+    "project-proxmox.html",
+    "project-s3-portfolio.html",
+    "project-shortlist.html",
+    "project-ubuntu.html",
+    "resume.html",  # Compatibility link for the original site.
+    "404.html",  # GitHub Pages serves this for unknown paths.
+)
+STYLES = ("style.css", "polish.css")
+PUBLIC_FILES = PAGES + STYLES + ("site.js", "profile.jpg")
+
+
+def site_path(value):
+    # The 404 page can appear at any depth and therefore uses root-relative URLs.
+    return unquote(value).removeprefix("/")
+
+
+class SiteError(ValueError):
+    """A release check found a problem in a public file."""
+
+
+class Page(HTMLParser):
+    def __init__(self, file):
+        super().__init__()
+        self.name = file.name
+        self.ids = set()
+        self.references = set()
+        self.links = []
+        self.entries = []
+        self.returns = {}
+        self.redirects = []
+        self.policy = {}
+        self.referrer = None
+        self.stylesheets = set()
+        self.scripts = []
+        self.headings = 0
+        self.cards = 0
+        self.inactive = 0
+        self.inactive_card = False
+        self.summary_id = None
+        self.feed(file.read_text(encoding="utf-8"))
+        self.close()
+
+    def check_policy(self):
+        expected = {name: {"'none'"} for name in
+                    ("default-src", "object-src", "frame-src", "connect-src", "base-uri", "form-action")}
+        if self.name != "resume.html":
+            expected["style-src"] = {"'self'"}
+        if self.name not in {"404.html", "resume.html"}:
+            expected["script-src"] = {"'self'"}
+            expected["img-src"] = {"'self'", "data:"}
+        if self.policy != expected:
+            raise SiteError(f"{self.name}: check the Content Security Policy")
+        if self.referrer != "same-origin":
+            raise SiteError(f"{self.name}: check the referrer policy")
+        if "style-src" in expected and self.stylesheets != set(STYLES):
+            raise SiteError(f"{self.name}: missing stylesheet")
+        if "script-src" in expected and self.scripts != ["site.js"]:
+            raise SiteError(f"{self.name}: missing or duplicate site script")
+
+    def fail(self, message):
+        raise SiteError(f"{self.name}:{self.getpos()[0]}: {message}")
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        identifier = fields.get("id")
+        if identifier:
+            if identifier in self.ids:
+                self.fail(f"duplicate ID {identifier}")
+            self.ids.add(identifier)
+        for key in ("aria-labelledby", "aria-describedby", "for"):
+            self.references.update(fields.get(key, "").split())
+        if tag == "meta":
+            directive = fields.get("http-equiv", "").lower()
+            if fields.get("name") == "referrer":
+                self.referrer = fields.get("content")
+            if directive == "refresh":
+                self.redirects.append(fields.get("content"))
+            if directive == "content-security-policy":
+                for item in fields.get("content", "").split(";"):
+                    if not item.strip():
+                        continue
+                    key, *values = item.split()
+                    if key in self.policy:
+                        self.fail(f"duplicate CSP directive: {key}")
+                    self.policy[key] = set(values)
+        if tag == "h1":
+            self.headings += 1
+        if tag == "article":
+            classes = fields.get("class", "").split()
+            self.cards += "project-card" in classes
+            self.inactive_card = "project-card--unavailable" in classes
+            self.inactive += self.inactive_card
+        if self.inactive_card and tag in {"a", "summary", "button", "input"}:
+            self.fail("inactive project card contains a control")
+        if tag == "summary":
+            self.summary_id = identifier
+        if tag == "a":
+            self.check_link(fields, identifier)
+        if any(name.startswith("on") for name in fields):
+            self.fail("inline event handler")
+        if tag in {"link", "img", "script"}:
+            src = fields.get("href" if tag == "link" else "src", "")
+            if fields.get("rel") == "icon" and src.startswith("data:image/svg+xml;base64,"):
+                return
+            if not self.policy:
+                self.fail("place the CSP before page assets")
+            if self.name == "404.html" and not src.startswith("/"):
+                self.fail("error page assets must be root-relative")
+            allowed = {"link": STYLES, "script": ("site.js",), "img": ("profile.jpg",)}
+            asset = site_path(src)
+            if asset not in allowed[tag]:
+                self.fail(f"asset missing from release: {src!r}")
+            if tag == "link" and fields.get("rel") == "stylesheet":
+                self.stylesheets.add(asset)
+            if tag == "script":
+                self.scripts.append(asset)
+            if tag == "img" and not fields.get("alt"):
+                self.fail("missing portrait description")
+
+    def handle_endtag(self, tag):
+        if tag == "details":
+            self.summary_id = None
+        if tag == "article":
+            self.inactive_card = False
+
+    def check_link(self, fields, identifier):
+        href = fields.get("href", "")
+        url = urlsplit(href)
+        if fields.get("target") == "_blank":
+            if not {"noopener", "noreferrer"} <= set(fields.get("rel", "").split()):
+                self.fail(f"missing protection for a new tab: {href}")
+        if url.scheme == "https" and url.hostname and not url.username:
+            if "@yourhandle" in href:
+                self.fail("placeholder profile URL")
+            return
+        if url.scheme == "mailto" and "@" in url.path:
+            return
+        if url.scheme or url.netloc or href.strip() in {"", "#"}:
+            self.fail(f"invalid destination: {href!r}")
+        if self.name == "404.html" and not href.startswith("/"):
+            self.fail("error page links must be root-relative")
+        dest = (site_path(url.path) or self.name, unquote(url.fragment))
+        self.links.append(dest)
+        if "data-project-entry" in fields:
+            self.entries.append((dest, self.summary_id or identifier))
+        if "data-project-return" in fields:
+            marker = "via-" + fields["data-project-return"]
+            if marker in self.returns:
+                self.fail(f"duplicate return link for {marker}")
+            self.returns[marker] = dest
+
+
+def check_site(root):
+    for name in PUBLIC_FILES:
+        file = root / name
+        if file.is_symlink() or not file.is_file() or not file.stat().st_size:
+            raise SiteError(f"Missing, empty or linked file: {name}")
+    pages = {name: Page(root / name) for name in PAGES}
+    catalog = pages["projects.html"]
+    if (catalog.cards, catalog.inactive, len(catalog.entries)) != (15, 9, 6):
+        raise SiteError("Expected 15 projects, 9 inactive cards and 6 overviews")
+    entries = [dest for page in pages.values() for dest, _ in page.entries]
+    return_points = {(name, marker) for name, page in pages.items() for marker in page.returns}
+    if set(entries) != return_points or len(entries) != len(return_points):
+        raise SiteError("Project entries must have one matching return path each")
+    for name, page in pages.items():
+        expected = ["0; url=experience.html"] if name == "resume.html" else []
+        if page.redirects != expected:
+            raise SiteError(f"{name}: unexpected or missing redirect")
+        if name != "resume.html" and page.headings != 1:
+            raise SiteError(f"{name}: expected exactly one main heading")
+        page.check_policy()
+        missing = page.references - page.ids
+        if missing:
+            raise SiteError(f"{name}: missing label or description: {sorted(missing)}")
+        for target, fragment in page.links:
+            if target not in pages or (fragment and fragment not in pages[target].ids):
+                raise SiteError(f"{name}: broken link to {target}#{fragment}")
+        for (target, marker), origin in page.entries:
+            if not origin or pages[target].returns.get(marker) != (name, origin):
+                raise SiteError(f"{name}: wrong return path from {target}#{marker}")
+    reached = {"index.html"}
+    pending = ["index.html"]
+    while pending:
+        for target, _ in pages[pending.pop()].links:
+            if target not in reached:
+                pending.append(target)
+                reached.add(target)
+    unreachable = set(PAGES) - reached - {"resume.html", "404.html"}
+    if unreachable:
+        raise SiteError(f"Pages unreachable from home: {sorted(unreachable)}")
+    return sum(len(p.links) for p in pages.values()), len(entries)
+
+
+def stage(root, output):
+    """Publish exactly the verified files. Never mix a build with an existing directory."""
+    if output.exists() or output.is_symlink():
+        raise SiteError(f"Choose a fresh output directory: {output}")
+    check_site(root)
+    with TemporaryDirectory(dir=output.parent) as directory:
+        staged = Path(directory)
+        for name in PUBLIC_FILES:
+            shutil.copyfile(root / name, staged / name, follow_symlinks=False)
+        counts = check_site(staged)
+        staged.rename(output)
+    return counts
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="New directory for the verified site")
+    args = parser.parse_args()
+    try:
+        links, entries = stage(ROOT, args.output) if args.output else check_site(ROOT)
+    except (OSError, ValueError) as error:
+        sys.exit(f"Site check failed: {error}")
+    print(f"Checked {links} internal links, {entries} project return paths and {len(PUBLIC_FILES)} public files.")
