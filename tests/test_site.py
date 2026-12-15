@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.check_site import PUBLIC_FILES, PUBLIC_LAB, ROOT, SiteError, check_site, stage
+from scripts.check_site import PUBLIC_FILES, PUBLIC_LAB, ROOT, SiteError, check_site, refresh_assets, stage
 
 
 class PortfolioChecks(unittest.TestCase):
@@ -42,6 +42,23 @@ class PortfolioChecks(unittest.TestCase):
         self.change("experience.html", 'id="tcnj"', 'id="citigroup"')
         with self.assertRaisesRegex(SiteError, "duplicate ID"):
             check_site(self.root)
+
+    def test_asset_edits_require_fresh_urls(self):
+        for name in ("style.css", "polish.css", "site.js"):
+            with self.subTest(asset=name):
+                with (self.root / name).open("a", encoding="utf-8") as file:
+                    file.write("\n/* changed */\n")
+                with self.assertRaisesRegex(SiteError, "stale asset version"):
+                    check_site(self.root)
+                refresh_assets(self.root)
+                check_site(self.root)
+
+    def test_refresh_is_repeatable_and_preserves_root_paths(self):
+        path = self.root / "404.html"
+        original = path.read_bytes()
+        self.assertIn(b'href="/style.css?v=', original)
+        refresh_assets(self.root)
+        self.assertEqual(path.read_bytes(), original)
 
     def test_missing_script(self):
         (self.root / "site.js").unlink()

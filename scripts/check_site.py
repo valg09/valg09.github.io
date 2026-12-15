@@ -1,6 +1,8 @@
 """Check the public site and optionally stage a clean release with Python 3.10+."""
 
 import argparse
+import hashlib
+import re
 import shutil
 import sys
 from collections import Counter
@@ -40,6 +42,34 @@ STYLES = ("style.css", "polish.css")
 PUBLIC_FILES = PAGES + STYLES + ("site.js", "profile.jpg")
 
 
+def asset_versions(root):
+    """Use the same URL for unchanged content and a new one after an edit."""
+    return {
+        name: hashlib.sha256((root / name).read_bytes()).hexdigest()[:12]
+        for name in STYLES + ("site.js",)
+    }
+
+
+def refresh_assets(root):
+    """Update only references to local styles and scripts in the public pages."""
+    versions = asset_versions(root)
+    names = "|".join(re.escape(name) for name in versions)
+    pattern = re.compile(rf'((?:href|src)="/?)({names})(?:\?v=[a-f0-9]+)?"')
+
+    def replace(match):
+        prefix, name = match.groups()
+        return f'{prefix}{name}?v={versions[name]}"'
+
+    for name in PAGES:
+        path = root / name
+        if path.is_symlink():
+            raise SiteError(f"Refusing to edit linked file: {name}")
+        original = path.read_text(encoding="utf-8")
+        updated = pattern.sub(replace, original)
+        if updated != original:
+            path.write_text(updated, encoding="utf-8")
+
+
 def site_path(value):
     # The 404 page can appear at any depth and therefore uses root-relative URLs.
     return unquote(value).removeprefix("/")
@@ -50,8 +80,9 @@ class SiteError(ValueError):
 
 
 class Page(HTMLParser):
-    def __init__(self, file):
+    def __init__(self, file, versions):
         super().__init__()
+        self.versions = versions
         self.name = file.name
         self.ids = set()
         self.references = set()
@@ -152,9 +183,15 @@ class Page(HTMLParser):
             if self.name == "404.html" and not src.startswith("/"):
                 self.fail("error page assets must be root-relative")
             allowed = {"link": STYLES, "script": ("site.js",), "img": ("profile.jpg",)}
-            asset = site_path(src)
+            local = src.removeprefix("/")
+            asset = local.partition("?")[0]
             if asset not in allowed[tag]:
                 self.fail(f"asset missing from release: {src!r}")
+            if asset in self.versions:
+                if local != f"{asset}?v={self.versions[asset]}":
+                    self.fail(f"stale asset version for {asset}, run scripts/check_site.py --refresh-assets")
+            elif local != asset:
+                self.fail("unexpected asset query")
             if tag == "link" and fields.get("rel") == "stylesheet":
                 self.stylesheets.add(asset)
             if tag == "script":
@@ -205,7 +242,8 @@ def check_site(root):
         file = root / name
         if file.is_symlink() or not file.is_file() or not file.stat().st_size:
             raise SiteError(f"Missing, empty or linked file: {name}")
-    pages = {name: Page(root / name) for name in PAGES}
+    versions = asset_versions(root)
+    pages = {name: Page(root / name, versions) for name in PAGES}
     catalog = pages["projects.html"]
     if (catalog.cards, catalog.slate_cards, len(catalog.entries)) != (15, 9, 15):
         raise SiteError("Expected 15 projects with overviews, including 9 slate cards")
@@ -268,8 +306,12 @@ def stage(root, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="New directory for the verified site")
+    parser.add_argument("--refresh-assets", action="store_true",
+                        help="Update stylesheet and script versions before validation")
     args = parser.parse_args()
     try:
+        if args.refresh_assets:
+            refresh_assets(ROOT)
         links, entries = stage(ROOT, args.output) if args.output else check_site(ROOT)
     except (OSError, ValueError) as error:
         sys.exit(f"Site check failed: {error}")
