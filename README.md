@@ -1,14 +1,14 @@
 # Gilbson Val · Portfolio
 
-I built this portfolio with HTML, CSS and JavaScript to show my work in IT support, cloud operations and infrastructure. I use Git to review changes and GitHub Pages to publish the site. This revision adds an Experience page and a catalog of 15 projects with six detailed overviews.
+I built this portfolio with HTML, CSS and JavaScript to show my work in IT support, cloud operations and infrastructure. I use Git to review changes and GitHub Pages to publish the site. All 15 projects have individual overviews. The [Certifications page](https://valg09.github.io/certs.html) connects my AWS credential to the practice tool I built and the topics I’m studying now. [Writing](https://valg09.github.io/blog.html) separates published work from upcoming articles.
 
-[Public site](https://valg09.github.io/) · [Portfolio upgrade in PR #20](https://github.com/valg09/valg09.github.io/pull/20) · [Successful GitHub Pages run for 1674501](https://github.com/valg09/valg09.github.io/actions/runs/37507768018)
+[Public site](https://valg09.github.io/) · [Portfolio upgrade in PR #20](https://github.com/valg09/valg09.github.io/pull/20) · [Successful GitHub Pages run for f06deaa](https://github.com/valg09/valg09.github.io/actions/runs/49200267209)
 
 ## A bug that a link checker would miss
 
 A visitor could open Ubuntu Server from Writing, click the return link and end up in Projects. Both destinations existed. The error was the destination the link chose.
 
-Each overview now has a return path for each entry point. Plain HTML links give a visitor a way back without JavaScript. The script uses browser history when it can identify the original visit, so the visitor can return to the same tile and keep their filter. One regression test deliberately substitutes a real link to the wrong page to prove the check catches that mistake.
+Each overview now has a return path for each entry point. Plain HTML links give a visitor a way back without JavaScript. The script uses browser history when it can identify the original visit, so the visitor can return to the same tile. The original history entry stores the ID of the control that opened the overview. On return, the page reopens the tile and restores focus to that control. One regression test deliberately substitutes a real link to the wrong page to prove the check catches that mistake.
 
 [Navigation code](site.js) · [Checks](scripts/check_site.py) · [Test cases](tests/test_site.py) · [Project write-up](project-s3-portfolio.html)
 
@@ -29,13 +29,19 @@ python3 scripts/check_site.py --output dist
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [the local site](http://127.0.0.1:8000/) and try Writing → Ubuntu Server → Back to Writing. Then select **With overviews** on Projects, open a card, and return to the list. The six-card filter should still be selected.
+Open [the local site](http://127.0.0.1:8000/) and try Writing → Ubuntu Server → Back to Writing. Then follow the audio and home automation shortcut on Projects. Open Habitat Intelligence, select **View overview** and return to the list. Keyboard focus should return to the same card.
+
+## How the cards work
+
+Each card uses a native HTML `details` element. Its `summary` covers the whole card and has a project-specific name for screen readers. CSS rotates the two faces. On the back, only the overview link receives clicks above the summary. Enter and Space work without a separate button. Escape closes an open card when JavaScript is available.
+
+The Certifications page links to the public AWS Gap Lab. The portfolio does not embed a study session or copy a visitor’s results. The checker verifies the public destination on both the certification and project pages.
 
 ## Release acceptance
 
-The release checks cover 100 internal links across the site, including recovery links on the 404 page. They also verify the 12 project return paths, the active and inactive card counts, accessible names, local assets, referrer rules and the Content Security Policy. The 15 regression tests include failures that should stop a release.
+The checker validates internal links, missing-page recovery, 15 distinct overview destinations and the return path for each entry point. It also checks the card structure, label references, local assets, referrer rules and the Content Security Policy. The regression tests deliberately break these requirements in temporary copies.
 
-Before merging, use a keyboard to skip navigation, open a tile and return to the original control. Check narrow layouts at 320 and 375 CSS pixels, reduced motion, the full skills list and the contact links. After deployment, match the successful Pages run to the merged commit and confirm the HTTPS homepage, project links, legacy résumé redirect and missing-page recovery.
+Before merging, use a keyboard to skip navigation, open a tile and return to the original control. Check narrow layouts at 320 and 375 CSS pixels, reduced motion, the skills ticker and the contact links. Check that hovering over or focusing the ticker pauses movement. Open a slate card with Space and a featured card with Enter, then check the overview links and the return trip from each. Verify the public lab separately because the static checker only verifies its URL. After deployment, match the successful Pages run to the merged commit and confirm the HTTPS homepage, project links, legacy résumé redirect and missing-page recovery.
 
 ## Release design
 

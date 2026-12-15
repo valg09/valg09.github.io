@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.check_site import PUBLIC_FILES, ROOT, SiteError, check_site, stage
+from scripts.check_site import PUBLIC_FILES, PUBLIC_LAB, ROOT, SiteError, check_site, stage
 
 
 class PortfolioChecks(unittest.TestCase):
@@ -24,7 +24,7 @@ class PortfolioChecks(unittest.TestCase):
 
     def test_catalog_and_routes(self):
         _, returns = check_site(self.root)
-        self.assertEqual(returns, 12)
+        self.assertEqual(returns, 23)
 
     def test_wrong_return_even_when_destination_exists(self):
         self.change("project-ubuntu.html", "blog.html#open-ubuntu", "projects.html#open-ubuntu")
@@ -53,10 +53,61 @@ class PortfolioChecks(unittest.TestCase):
         with self.assertRaisesRegex(SiteError, "redirect"):
             check_site(self.root)
 
-    def test_gray_card_stays_inactive(self):
-        self.change("projects.html", "Habitat Intelligence", '<a href="index.html">Habitat Intelligence</a>')
-        with self.assertRaisesRegex(SiteError, "inactive project"):
+    def test_card_has_no_extra_controls(self):
+        self.change("projects.html", "<h3>Habitat Intelligence</h3>",
+                    '<h3><a href="index.html">Habitat Intelligence</a></h3>')
+        with self.assertRaisesRegex(SiteError, "unexpected project card control"):
             check_site(self.root)
+
+    def test_missing_slate_card_toggle(self):
+        self.change("projects.html", 'class="tile-toggle" id="open-catalogiq"', 'id="open-catalogiq"')
+        with self.assertRaisesRegex(SiteError, "disclosure"):
+            check_site(self.root)
+
+    def test_all_project_destinations_are_distinct(self):
+        self.change("projects.html", "project-voyage.html#via-projects",
+                    "project-finance.html#via-projects")
+        with self.assertRaisesRegex(SiteError, "distinct overview"):
+            check_site(self.root)
+
+    def test_missing_overview_on_slate_card(self):
+        self.change("projects.html", 'data-project-entry="" href="project-media.html',
+                    'href="project-media.html')
+        with self.assertRaisesRegex(SiteError, "overview"):
+            check_site(self.root)
+
+    def test_category_shortcuts(self):
+        self.change("projects.html", 'href="#group-3"', 'href="#missing"')
+        with self.assertRaisesRegex(SiteError, "broken link"):
+            check_site(self.root)
+
+    def test_missing_featured_back(self):
+        self.change("index.html", 'class="tile-back"', 'class="absent"')
+        with self.assertRaisesRegex(SiteError, "both faces"):
+            check_site(self.root)
+
+    def test_public_lab_destination(self):
+        self.change("certs.html", PUBLIC_LAB, "https://example.org/draft")
+        with self.assertRaisesRegex(SiteError, "public AWS Gap Lab"):
+            check_site(self.root)
+
+    def test_certifications_return(self):
+        self.change("project-cloud-workshop.html", "certs.html#open-cloud-workshop",
+                    "projects.html#open-cloud-workshop")
+        with self.assertRaisesRegex(SiteError, "wrong return path"):
+            check_site(self.root)
+
+    def test_writing_return(self):
+        self.change("project-s3-portfolio.html", "blog.html#open-s3-portfolio",
+                    "projects.html#open-s3-portfolio")
+        with self.assertRaisesRegex(SiteError, "wrong return path"):
+            check_site(self.root)
+
+    def test_primary_pages_link_to_certifications(self):
+        for name in ("index.html", "projects.html", "experience.html", "blog.html"):
+            with self.subTest(name=name):
+                nav = (self.root / name).read_text(encoding="utf-8").split("</nav>")[0]
+                self.assertIn('href="certs.html"', nav)
 
     def test_external_tab_protection(self):
         self.change("project-s3-portfolio.html", 'rel="noopener noreferrer"', 'rel="external"')
