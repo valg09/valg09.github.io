@@ -22,6 +22,8 @@ python3 -m unittest discover -s tests -v
 python3 scripts/check_site.py
 ```
 
+After editing CSS or JavaScript, run `python3 scripts/check_site.py --refresh-assets` and include the updated HTML in the same commit. The command adds a short hash of each file to its URL. When the contents change, a returning visitor’s browser requests the new file. CI checks the hashes independently so a stale link fails the build.
+
 To make a release candidate, choose a fresh output folder. The command stages only the files listed in `PUBLIC_FILES` and validates the copy. It rejects an existing destination to prevent stale files from entering the release.
 
 ```sh
