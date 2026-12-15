@@ -3,6 +3,7 @@
 import argparse
 import shutil
 import sys
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,17 +14,28 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGES = (
     "index.html",
     "experience.html",
+    "certs.html",
     "projects.html",
     "blog.html",
     "project-ai-collaboration.html",
+    "project-catalogiq.html",
     "project-cloud-workshop.html",
+    "project-command.html",
+    "project-directory.html",
+    "project-finance.html",
+    "project-habitat.html",
+    "project-hoops.html",
+    "project-media.html",
+    "project-mix-room.html",
     "project-proxmox.html",
     "project-s3-portfolio.html",
     "project-shortlist.html",
     "project-ubuntu.html",
+    "project-voyage.html",
     "resume.html",  # Compatibility link for the original site.
     "404.html",  # GitHub Pages serves this for unknown paths.
 )
+PUBLIC_LAB = "https://aws-ccp-gap-lab.animatedhoneysuckle2.chatgpt.site/"
 STYLES = ("style.css", "polish.css")
 PUBLIC_FILES = PAGES + STYLES + ("site.js", "profile.jpg")
 
@@ -53,8 +65,9 @@ class Page(HTMLParser):
         self.scripts = []
         self.headings = 0
         self.cards = 0
-        self.inactive = 0
-        self.inactive_card = False
+        self.slate_cards = 0
+        self.card = None
+        self.lab_links = 0
         self.summary_id = None
         self.feed(file.read_text(encoding="utf-8"))
         self.close()
@@ -104,13 +117,26 @@ class Page(HTMLParser):
                     self.policy[key] = set(values)
         if tag == "h1":
             self.headings += 1
-        if tag == "article":
-            classes = fields.get("class", "").split()
-            self.cards += "project-card" in classes
-            self.inactive_card = "project-card--unavailable" in classes
-            self.inactive += self.inactive_card
-        if self.inactive_card and tag in {"a", "summary", "button", "input"}:
-            self.fail("inactive project card contains a control")
+        classes = fields.get("class", "").split()
+        if tag == "article" and "project-card" in classes:
+            self.cards += 1
+            self.slate_cards += "project-card--slate" in classes
+            self.card = Counter()
+            if "project-card--overview" not in classes:
+                self.fail("project card without overview")
+        if self.card is not None:
+            if tag in {"button", "input"} or (tag == "a" and "tile-overview" not in classes):
+                self.fail("unexpected project card control")
+            if tag == "div" and "tile-front" in classes:
+                self.card["front"] += 1
+            if tag == "details" and "tile-disclosure" in classes:
+                self.card["details"] += 1
+            if tag == "summary" and "tile-toggle" in classes and identifier:
+                self.card["toggle"] += 1
+            if tag == "div" and "tile-back" in classes and self.summary_id:
+                self.card["back"] += 1
+            if tag == "a" and "tile-overview" in classes and "data-project-entry" in fields and self.summary_id:
+                self.card["overview"] += 1
         if tag == "summary":
             self.summary_id = identifier
         if tag == "a":
@@ -139,8 +165,11 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "details":
             self.summary_id = None
-        if tag == "article":
-            self.inactive_card = False
+        if tag == "article" and self.card is not None:
+            expected = Counter(front=1, details=1, toggle=1, back=1, overview=1)
+            if self.card != expected:
+                self.fail("check both faces, disclosure and overview for this project card")
+            self.card = None
 
     def check_link(self, fields, identifier):
         href = fields.get("href", "")
@@ -148,6 +177,8 @@ class Page(HTMLParser):
         if fields.get("target") == "_blank":
             if not {"noopener", "noreferrer"} <= set(fields.get("rel", "").split()):
                 self.fail(f"missing protection for a new tab: {href}")
+        if href == PUBLIC_LAB:
+            self.lab_links += 1
         if url.scheme == "https" and url.hostname and not url.username:
             if "@yourhandle" in href:
                 self.fail("placeholder profile URL")
@@ -176,8 +207,17 @@ def check_site(root):
             raise SiteError(f"Missing, empty or linked file: {name}")
     pages = {name: Page(root / name) for name in PAGES}
     catalog = pages["projects.html"]
-    if (catalog.cards, catalog.inactive, len(catalog.entries)) != (15, 9, 6):
-        raise SiteError("Expected 15 projects, 9 inactive cards and 6 overviews")
+    if (catalog.cards, catalog.slate_cards, len(catalog.entries)) != (15, 9, 15):
+        raise SiteError("Expected 15 projects with overviews, including 9 slate cards")
+    destinations = {target for (target, _), _ in catalog.entries}
+    if destinations != {name for name in PAGES if name.startswith("project-")}:
+        raise SiteError("Expected a distinct overview for each project")
+    home = pages["index.html"]
+    if (home.cards, home.slate_cards) != (3, 0):
+        raise SiteError("Expected 3 featured project cards with overviews")
+    for name in ("certs.html", "project-cloud-workshop.html"):
+        if pages[name].lab_links != 1:
+            raise SiteError(f"{name}: expected one public AWS Gap Lab link")
     entries = [dest for page in pages.values() for dest, _ in page.entries]
     return_points = {(name, marker) for name, page in pages.items() for marker in page.returns}
     if set(entries) != return_points or len(entries) != len(return_points):

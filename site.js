@@ -35,6 +35,10 @@
             const visit = {from: location.href, to: link.href, focusId};
             if (bundled) pendingVisit = visit;
             else {
+                // Save the exact source in this history entry, even when the
+                // browser rebuilds the page instead of restoring it from cache.
+                try { history.replaceState({...history.state, portfolioSource: focusId}, ''); }
+                catch { /* The fragment in the return link is still usable. */ }
                 try { sessionStorage.setItem(pendingKey, JSON.stringify(visit)); }
                 catch { /* Storage is optional. */ }
             }
@@ -107,6 +111,24 @@
         updateRoute(true, restore);
     });
     window.addEventListener('pageshow', () => {
+        const source = history.state?.portfolioSource;
+        if (!bundled && source) {
+            const control = document.getElementById(source);
+            if (control?.matches('summary.tile-toggle, a[data-project-entry]')) {
+                if (control.matches('summary')) control.parentElement.open = true;
+                // Wait until native history scroll restoration has finished.
+                requestAnimationFrame(() => {
+                    control.focus({preventScroll: true});
+                    const rect = control.getBoundingClientRect();
+                    const header = document.querySelector('nav')?.getBoundingClientRect().bottom || 0;
+                    if (rect.top < header || rect.bottom > window.innerHeight) {
+                        control.scrollIntoView({block: 'center', behavior: 'instant'});
+                    }
+                });
+            }
+            try { history.replaceState({...history.state, portfolioSource: null}, ''); }
+            catch { /* Focus can still be restored on this visit. */ }
+        }
         readArrival();
         updateRoute(false);
     });

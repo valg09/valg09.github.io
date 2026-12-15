@@ -344,7 +344,7 @@ nav {
 
 .marquee-content {
     display: inline-block;
-    animation: marqueeScroll 40s linear infinite;
+    animation: marqueeScroll 43s linear infinite;
 }
 
 .marquee-content span {

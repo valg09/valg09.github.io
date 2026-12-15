@@ -23,6 +23,7 @@
                 <li><a href="index.html">Home</a></li>
                 <li><a href="projects.html" class="active" aria-current="location">Projects</a></li>
                 <li><a href="experience.html">Experience</a></li>
+                <li><a href="certs.html" aria-label="Certifications">Cert<span class="full-label">ification</span>s</a></li>
                 <li><a href="blog.html">Writing</a></li>
             </ul>
         </div>
@@ -31,6 +32,7 @@
 <span class="entry-marker via-projects" id="via-projects" aria-hidden="true"></span>
 <span class="entry-marker via-home" id="via-home" aria-hidden="true"></span>
 <span class="entry-marker via-story" id="via-story" aria-hidden="true"></span>
+<span class="entry-marker via-writing" id="via-writing" aria-hidden="true"></span>
 <p class="portfolio-eyebrow"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse><path d="M3 12h18"></path></svg>How I built this site</p>
 <h1>Portfolio Website</h1>
 <hr>
@@ -38,12 +40,12 @@
 <section class="site-story-section">
     <h2>Fixing a frustrating trip back</h2>
     <p>Opening Ubuntu Server from Writing worked. Clicking Back took you to the project catalog, even if you’d never visited it.</p>
-    <p>Each project link now identifies where you came from. The return link takes you to that spot, even with JavaScript off. With JavaScript on, the site also restores keyboard focus and keeps your project filter selected.</p>
+    <p>Each project link now identifies where you came from. The return link takes you to that spot, even with JavaScript off. With JavaScript on, the site also restores keyboard focus to the card or link you used.</p>
 </section>
 <section class="site-story-section">
     <h2>What I test before publishing</h2>
-    <p>My tests follow all 12 paths into the project overviews and check whether each return link leads back to the original card or article. That catches a link that opens the wrong page even when both pages load.</p>
-    <p>I use 15 regression tests to check navigation, accessibility and security settings. The GitHub Actions workflow runs those tests on pull requests. GitHub Pages publishes the site from the main branch.</p>
+    <p>My tests follow the routes into the project overviews and check whether each return link leads back to the original card or article. That catches a link that opens the wrong page even when both pages load.</p>
+    <p>I use regression tests to check navigation, accessibility and security settings. The GitHub Actions workflow runs those tests on pull requests. GitHub Pages publishes the site from the main branch.</p>
 </section>
 <section class="site-evidence" aria-labelledby="evidence-heading">
     <h2 id="evidence-heading">See the work on GitHub</h2>
@@ -53,8 +55,8 @@
             <p>How the catalog and project overviews evolved on a separate branch.</p>
         </li>
         <li>
-            <a href="https://github.com/valg09/valg09.github.io/actions/runs/37507768018" target="_blank" rel="noopener noreferrer">Successful Pages deployment</a>
-            <p>The build and deployment logs for the public site at commit <code>1674501</code>.</p>
+            <a href="https://github.com/valg09/valg09.github.io/actions/runs/49200267209" target="_blank" rel="noopener noreferrer">Successful Pages deployment</a>
+            <p>The build and deployment logs for the public site at commit <code>f06deaa</code>.</p>
         </li>
     </ul>
 </section>
@@ -67,6 +69,7 @@
 <a class="portfolio-back" data-project-return="projects" href="projects.html#open-s3-portfolio"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 5-7 7 7 7M4 12h17"></path></svg>Back to project list</a>
 <a class="portfolio-back" data-project-return="home" href="index.html#open-s3-portfolio"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 5-7 7 7 7M4 12h17"></path></svg>Back to featured projects</a>
 <a class="portfolio-back" data-project-return="story" href="index.html#site-story"><svg class="glyph" width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 5-7 7 7 7M4 12h17"></path></svg>Back to homepage projects</a>
+<a class="portfolio-back" data-project-return="writing" href="blog.html#open-s3-portfolio">Back to Writing</a>
 </div></main><footer><p>© 2026 Gilbson Val. Built with HTML &amp; CSS.</p></footer>
 </body>
 </html>
