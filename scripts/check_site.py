@@ -244,6 +244,15 @@ def check_site(root):
             raise SiteError(f"Missing, empty or linked file: {name}")
     versions = asset_versions(root)
     pages = {name: Page(root / name, versions) for name in PAGES}
+    for name in PAGES:
+        if name in {"resume.html", "404.html"}:
+            continue
+        source = (root / name).read_text(encoding="utf-8")
+        menu = re.search(r"<nav\b[^>]*>(.*?)</nav>", source, re.S)
+        link = (r'<span\b[^>]*aria-current="page"[^>]*>Certifications</span>'
+                if name == "certs.html" else r'<a\b[^>]*href="certs.html"[^>]*>Certifications</a>')
+        if not menu or not re.search(link, menu[1]):
+            raise SiteError(f"{name}: use the full Certifications label in the main menu")
     catalog = pages["projects.html"]
     if (catalog.cards, catalog.slate_cards, len(catalog.entries)) != (15, 9, 15):
         raise SiteError("Expected 15 projects with overviews, including 9 slate cards")

@@ -804,7 +804,7 @@ a.study-link:hover { color: #103771; text-decoration-color: currentColor; }
 .lab-links { margin-top: 1.75rem; }
 .lab-links .lab-actions { margin-top: .55rem; gap: .12rem 1.5rem; }
 @media (max-width: 48rem) {
-    .nav-links .full-label { display: none; }
+    .nav-links { flex-wrap: wrap; justify-content: center; min-width: 0; }
     .nav-links :is(a,.active) { padding-inline: .5rem; }
     .lab-panel { gap: 1.2rem; }
 }
@@ -822,12 +822,13 @@ a.study-link:hover { color: #103771; text-decoration-color: currentColor; }
 @media (max-width: 29rem) {
     .earned-cert { flex-direction: column; }
     .story-row { gap: .65rem; }
-    .nav-links :is(a,.active) { font-size: .81rem; padding-inline: .31rem; }
+    html { scroll-padding-top: 7.5rem; }
+    .nav-links { max-width: 17.5rem; margin-inline: auto; }
+    .nav-links :is(a,.active) { font-size: .9rem; padding-inline: .43rem; }
     :is(.cert-page,.blog-content) { width: calc(100% - 1.4rem); padding-inline: 1rem; }
 }
 @media (max-width: 23rem) {
     .nav-container { padding-inline: .3rem; gap: .18rem; }
     .brand-mark { width: 1.65rem; }
-    .nav-links :is(a,.active) { font-size: .75rem; padding-inline: .21rem; }
-    .nav-links { flex-wrap: wrap; }
+    .nav-links :is(a,.active) { padding-inline: .38rem; }
 }
