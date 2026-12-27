@@ -22,6 +22,14 @@ class PortfolioChecks(unittest.TestCase):
         self.assertIn(before, source)
         path.write_text(source.replace(before, after, 1), encoding="utf-8")
 
+    def test_full_menu_label_on_links_and_current_page(self):
+        for page in ("index.html", "certs.html", "project-ubuntu.html"):
+            with self.subTest(page=page):
+                self.change(page, ">Certifications<", '>Cert<span class="full-label">ification</span>s<')
+                with self.assertRaisesRegex(SiteError, "full Certifications"):
+                    check_site(self.root)
+                shutil.copyfile(ROOT / page, self.root / page)
+
     def test_catalog_and_routes(self):
         _, returns = check_site(self.root)
         self.assertEqual(returns, 23)
