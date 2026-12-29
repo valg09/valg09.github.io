@@ -109,6 +109,11 @@ class Page(HTMLParser):
         self.headings = 0
         self.cards = 0
         self.slate_cards = 0
+        self.skills = 0
+        self.skill_controls = 0
+        self.skill_links = {}
+        self.work_links = []
+        self.employers = set()
         self.card = None
         self.lab_links = 0
         self.requests = 0
@@ -169,6 +174,16 @@ class Page(HTMLParser):
         if tag == "h1":
             self.headings += 1
         classes = fields.get("class", "").split()
+        if tag == "div" and "skill-card" in classes:
+            self.skills += 1
+        if tag == "summary" and "tile-toggle" in classes and (identifier or "").startswith("skill-"):
+            self.skill_controls += 1
+        if tag == "a" and (self.summary_id or "").startswith("skill-"):
+            self.skill_links[self.summary_id] = fields.get("href")
+        if tag == "section" and "employer" in classes:
+            self.employers.add(identifier)
+        if tag == "a" and "work-jump" in classes:
+            self.work_links.append(fields.get("href"))
         if tag == "article" and "project-card" in classes:
             self.cards += 1
             self.slate_cards += "project-card--slate" in classes
@@ -292,8 +307,13 @@ def check_site(root):
     if destinations != {name for name in PAGES if name.startswith("project-")}:
         raise SiteError("Expected a distinct overview for each project")
     home = pages["index.html"]
-    if (home.cards, home.slate_cards) != (3, 0):
-        raise SiteError("Expected 3 featured project cards with overviews")
+    if (home.cards, home.slate_cards, len(home.entries)) != (5, 0, 5):
+        raise SiteError("Expected five featured project cards with overviews")
+    if (home.skills, home.skill_controls, len(home.skill_links)) != (5, 5, 5):
+        raise SiteError("Expected five interactive skills with examples")
+    for target in home.skill_links.values():
+        if not target or not target.startswith(("experience.html#", "certs.html#")):
+            raise SiteError("Each skill must link to a role or training example")
     for name in ("certs.html", "project-cloud-workshop.html"):
         if pages[name].lab_links != 1:
             raise SiteError(f"{name}: expected one GAP Lab invitation link")
@@ -317,6 +337,9 @@ def check_site(root):
         for (target, marker), origin in page.entries:
             if not origin or pages[target].returns.get(marker) != (name, origin):
                 raise SiteError(f"{name}: wrong return path from {target}#{marker}")
+    employer_links = {"experience.html#" + key for key in pages["experience.html"].employers if key}
+    if set(home.work_links) != employer_links or len(home.work_links) != len(employer_links):
+        raise SiteError("Homepage work links must match the experience page")
     reached = {"index.html"}
     pending = ["index.html"]
     while pending:

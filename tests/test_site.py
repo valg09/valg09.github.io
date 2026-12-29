@@ -32,7 +32,41 @@ class PortfolioChecks(unittest.TestCase):
 
     def test_catalog_and_routes(self):
         _, returns = check_site(self.root)
-        self.assertEqual(returns, 19)
+        self.assertEqual(returns, 21)
+
+    def test_five_skills_with_full_card_controls(self):
+        self.change("index.html", 'class="tile-toggle" id="skill-aws"', 'id="skill-aws"')
+        with self.assertRaisesRegex(SiteError, "interactive skills"):
+            check_site(self.root)
+
+    def test_skill_should_reach_specific_evidence(self):
+        self.change("index.html", 'href="experience.html#production"', 'href="experience.html"')
+        with self.assertRaisesRegex(SiteError, "role or training"):
+            check_site(self.root)
+
+    def test_homepage_skills_cannot_sprawl(self):
+        self.change("index.html", '</main>', '<div class="skill-card"></div></main>')
+        with self.assertRaisesRegex(SiteError, "interactive skills"):
+            check_site(self.root)
+
+    def test_all_employers_are_reachable_from_home(self):
+        self.change("index.html", 'class="work-jump" href="experience.html#magnet"',
+                    'class="work-jump" href="experience.html#tcnj"')
+        with self.assertRaisesRegex(SiteError, "work links"):
+            check_site(self.root)
+
+    def test_internship_is_in_the_work_history(self):
+        history = (self.root / "experience.html").read_text(encoding="utf-8")
+        internship = history.split('id="magnet"', 1)[1].split("</section>", 1)[0]
+        for fact in ("Student Technology Intern", "Union County Magnet High School",
+                     "Scotch Plains, NJ", "Jun 2016 – Jun 2017"):
+            self.assertIn(fact, internship)
+
+    def test_home_and_certifications_return_to_different_places(self):
+        self.change("project-cloud-workshop.html", "index.html#open-cloud-workshop",
+                    "certs.html#open-cloud-workshop")
+        with self.assertRaisesRegex(SiteError, "wrong return path"):
+            check_site(self.root)
 
     def test_wrong_return_even_when_destination_exists(self):
         self.change("project-ubuntu.html", "projects.html#open-ubuntu", "projects.html#open-habitat")
