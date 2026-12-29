@@ -18,7 +18,8 @@ PAGES = (
     "experience.html",
     "certs.html",
     "projects.html",
-    "blog.html",
+    "blog.html",  # Old bookmarks now lead to the homepage.
+    "contact.html",
     "project-ai-collaboration.html",
     "project-catalogiq.html",
     "project-cloud-workshop.html",
@@ -37,9 +38,20 @@ PAGES = (
     "resume.html",  # Compatibility link for the original site.
     "404.html",  # GitHub Pages serves this for unknown paths.
 )
-PUBLIC_LAB = "https://aws-ccp-gap-lab.animatedhoneysuckle2.chatgpt.site/"
+REDIRECTS = {"resume.html": "experience.html", "blog.html": "index.html"}
+IMAGES = (
+    "profile.jpg", "aws-cloud-practitioner.png", "comptia-itf.png",
+    "gap-practice.jpg", "gap-analytics.jpg", "gap-exams.jpg", "gap-knowledge.jpg", "gap-sync.jpg",
+)
+LAB_REQUEST = "mailto:gval0209@gmail.com?subject=GAP%20Lab%20invitation%20request"
+RESUME_REQUEST = "mailto:gval0209@gmail.com?subject=Portfolio%20r%C3%A9sum%C3%A9%20request"
+EXTERNAL_LINKS = {
+    "https://github.com/valg09", "https://github.com/valg09/valg09.github.io",
+    "https://medium.com/@gval0209", "https://www.linkedin.com/in/gilbson-val1/",
+}
+
 STYLES = ("style.css", "polish.css")
-PUBLIC_FILES = PAGES + STYLES + ("site.js", "profile.jpg")
+PUBLIC_FILES = PAGES + STYLES + ("site.js",) + IMAGES
 
 
 def asset_versions(root):
@@ -99,6 +111,8 @@ class Page(HTMLParser):
         self.slate_cards = 0
         self.card = None
         self.lab_links = 0
+        self.requests = 0
+        self.footers = 0
         self.summary_id = None
         self.feed(file.read_text(encoding="utf-8"))
         self.close()
@@ -106,9 +120,9 @@ class Page(HTMLParser):
     def check_policy(self):
         expected = {name: {"'none'"} for name in
                     ("default-src", "object-src", "frame-src", "connect-src", "base-uri", "form-action")}
-        if self.name != "resume.html":
+        if self.name not in REDIRECTS:
             expected["style-src"] = {"'self'"}
-        if self.name not in {"404.html", "resume.html"}:
+        if self.name not in REDIRECTS and self.name != "404.html":
             expected["script-src"] = {"'self'"}
             expected["img-src"] = {"'self'", "data:"}
         if self.policy != expected:
@@ -130,8 +144,14 @@ class Page(HTMLParser):
             if identifier in self.ids:
                 self.fail(f"duplicate ID {identifier}")
             self.ids.add(identifier)
-        for key in ("aria-labelledby", "aria-describedby", "for"):
+        for key in ("aria-labelledby", "aria-describedby", "aria-controls", "for", "popovertarget"):
             self.references.update(fields.get(key, "").split())
+        if tag in {"iframe", "object", "embed", "form", "style"} or "style" in fields:
+            self.fail("unexpected embedded content, form or inline style")
+        if tag == "footer" and fields.get("data-footer") == "signature":
+            self.footers += 1
+        if tag == "script" and not fields.get("src"):
+            self.fail("inline script")
         if tag == "meta":
             directive = fields.get("http-equiv", "").lower()
             if fields.get("name") == "referrer":
@@ -156,6 +176,8 @@ class Page(HTMLParser):
             if "project-card--overview" not in classes:
                 self.fail("project card without overview")
         if self.card is not None:
+            if tag == "p":
+                self.fail("unexpected project copy")
             if tag in {"button", "input"} or (tag == "a" and "tile-overview" not in classes):
                 self.fail("unexpected project card control")
             if tag == "div" and "tile-front" in classes:
@@ -182,7 +204,7 @@ class Page(HTMLParser):
                 self.fail("place the CSP before page assets")
             if self.name == "404.html" and not src.startswith("/"):
                 self.fail("error page assets must be root-relative")
-            allowed = {"link": STYLES, "script": ("site.js",), "img": ("profile.jpg",)}
+            allowed = {"link": STYLES, "script": ("site.js",), "img": IMAGES}
             local = src.removeprefix("/")
             asset = local.partition("?")[0]
             if asset not in allowed[tag]:
@@ -197,7 +219,7 @@ class Page(HTMLParser):
             if tag == "script":
                 self.scripts.append(asset)
             if tag == "img" and not fields.get("alt"):
-                self.fail("missing portrait description")
+                self.fail("missing portrait description or image alternative")
 
     def handle_endtag(self, tag):
         if tag == "details":
@@ -214,13 +236,15 @@ class Page(HTMLParser):
         if fields.get("target") == "_blank":
             if not {"noopener", "noreferrer"} <= set(fields.get("rel", "").split()):
                 self.fail(f"missing protection for a new tab: {href}")
-        if href == PUBLIC_LAB:
-            self.lab_links += 1
-        if url.scheme == "https" and url.hostname and not url.username:
-            if "@yourhandle" in href:
-                self.fail("placeholder profile URL")
+        if href in EXTERNAL_LINKS:
             return
-        if url.scheme == "mailto" and "@" in url.path:
+        if href.startswith(LAB_REQUEST + "&body="):
+            self.lab_links += 1
+            return
+        if href.startswith(RESUME_REQUEST + "&body="):
+            self.requests += 1
+            return
+        if href == "mailto:gval0209@gmail.com":
             return
         if url.scheme or url.netloc or href.strip() in {"", "#"}:
             self.fail(f"invalid destination: {href!r}")
@@ -228,6 +252,8 @@ class Page(HTMLParser):
             self.fail("error page links must be root-relative")
         dest = (site_path(url.path) or self.name, unquote(url.fragment))
         self.links.append(dest)
+        if dest[0] in REDIRECTS:
+            self.fail("use a current page instead of a retired link")
         if "data-project-entry" in fields:
             self.entries.append((dest, self.summary_id or identifier))
         if "data-project-return" in fields:
@@ -245,9 +271,15 @@ def check_site(root):
     versions = asset_versions(root)
     pages = {name: Page(root / name, versions) for name in PAGES}
     for name in PAGES:
-        if name in {"resume.html", "404.html"}:
+        if name in REDIRECTS or name == "404.html":
             continue
         source = (root / name).read_text(encoding="utf-8")
+        if re.search(r"private preview|preview request|compare designs|fill sample|currently building|"
+                     r"via-writing|via-story|review-only|overview-lead|overview-note|site-story-section|"
+                     r"request-dialog|chatgpt\.site|blog\.html|reading-pair|coming up|>Writing<", source, re.I):
+            raise SiteError(f"{name}: review or retired content")
+        if pages[name].footers != 1 or pages[name].requests != (2 if name in {"index.html", "contact.html"} else 1):
+            raise SiteError(f"{name}: check shared footer and email request links")
         menu = re.search(r"<nav\b[^>]*>(.*?)</nav>", source, re.S)
         link = (r'<span\b[^>]*aria-current="page"[^>]*>Certifications</span>'
                 if name == "certs.html" else r'<a\b[^>]*href="certs.html"[^>]*>Certifications</a>')
@@ -264,16 +296,16 @@ def check_site(root):
         raise SiteError("Expected 3 featured project cards with overviews")
     for name in ("certs.html", "project-cloud-workshop.html"):
         if pages[name].lab_links != 1:
-            raise SiteError(f"{name}: expected one public AWS Gap Lab link")
+            raise SiteError(f"{name}: expected one GAP Lab invitation link")
     entries = [dest for page in pages.values() for dest, _ in page.entries]
     return_points = {(name, marker) for name, page in pages.items() for marker in page.returns}
     if set(entries) != return_points or len(entries) != len(return_points):
         raise SiteError("Project entries must have one matching return path each")
     for name, page in pages.items():
-        expected = ["0; url=experience.html"] if name == "resume.html" else []
+        expected = [f"0; url={REDIRECTS[name]}"] if name in REDIRECTS else []
         if page.redirects != expected:
             raise SiteError(f"{name}: unexpected or missing redirect")
-        if name != "resume.html" and page.headings != 1:
+        if name not in REDIRECTS and page.headings != 1:
             raise SiteError(f"{name}: expected exactly one main heading")
         page.check_policy()
         missing = page.references - page.ids
@@ -292,7 +324,7 @@ def check_site(root):
             if target not in reached:
                 pending.append(target)
                 reached.add(target)
-    unreachable = set(PAGES) - reached - {"resume.html", "404.html"}
+    unreachable = set(PAGES) - reached - set(REDIRECTS) - {"404.html"}
     if unreachable:
         raise SiteError(f"Pages unreachable from home: {sorted(unreachable)}")
     return sum(len(p.links) for p in pages.values()), len(entries)
