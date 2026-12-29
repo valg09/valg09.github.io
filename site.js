@@ -101,6 +101,14 @@
         }
     });
 
+    // A link from the AWS card should land on the training example, already open.
+    function openLinkedTraining() {
+        if (location.hash === '#aws-labs') {
+            const training = document.querySelector('details#aws-labs');
+            if (training) training.open = true;
+        }
+    }
+
     function restoreCard(id) {
         const control = document.getElementById(id);
         if (!control?.matches('summary.tile-toggle, a[data-project-entry]')) return;
@@ -115,6 +123,7 @@
     }
     window.addEventListener('pageshow', () => {
         layout();
+        openLinkedTraining();
         const id = history.state?.portfolioSource;
         restoreCard(id || location.hash.slice(1));
         if (id) {
@@ -126,6 +135,7 @@
     window.addEventListener('hashchange', () => {
         closeMenu();
         if (privacy.open) privacy.close();
+        openLinkedTraining();
         restoreCard(location.hash.slice(1));
     });
     document.addEventListener('keydown', event => {
