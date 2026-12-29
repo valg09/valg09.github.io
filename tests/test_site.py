@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.check_site import PUBLIC_FILES, PUBLIC_LAB, ROOT, SiteError, check_site, refresh_assets, stage
+from scripts.check_site import PUBLIC_FILES, LAB_REQUEST, ROOT, SiteError, check_site, refresh_assets, stage
 
 
 class PortfolioChecks(unittest.TestCase):
@@ -32,10 +32,10 @@ class PortfolioChecks(unittest.TestCase):
 
     def test_catalog_and_routes(self):
         _, returns = check_site(self.root)
-        self.assertEqual(returns, 23)
+        self.assertEqual(returns, 19)
 
     def test_wrong_return_even_when_destination_exists(self):
-        self.change("project-ubuntu.html", "blog.html#open-ubuntu", "projects.html#open-ubuntu")
+        self.change("project-ubuntu.html", "projects.html#open-ubuntu", "projects.html#open-habitat")
         with self.assertRaisesRegex(SiteError, "wrong return path"):
             check_site(self.root)
 
@@ -111,9 +111,9 @@ class PortfolioChecks(unittest.TestCase):
         with self.assertRaisesRegex(SiteError, "both faces"):
             check_site(self.root)
 
-    def test_public_lab_destination(self):
-        self.change("certs.html", PUBLIC_LAB, "https://example.org/draft")
-        with self.assertRaisesRegex(SiteError, "public AWS Gap Lab"):
+    def test_invitation_destination(self):
+        self.change("certs.html", LAB_REQUEST, "https://example.org/draft")
+        with self.assertRaisesRegex(SiteError, "invalid destination"):
             check_site(self.root)
 
     def test_certifications_return(self):
@@ -122,14 +122,44 @@ class PortfolioChecks(unittest.TestCase):
         with self.assertRaisesRegex(SiteError, "wrong return path"):
             check_site(self.root)
 
-    def test_writing_return(self):
-        self.change("project-s3-portfolio.html", "blog.html#open-s3-portfolio",
+    def test_featured_project_return(self):
+        self.change("project-s3-portfolio.html", "index.html#open-s3-portfolio",
                     "projects.html#open-s3-portfolio")
         with self.assertRaisesRegex(SiteError, "wrong return path"):
             check_site(self.root)
 
+    def test_legacy_writing_bookmark(self):
+        self.change("blog.html", "url=index.html", "url=blog.html")
+        with self.assertRaisesRegex(SiteError, "redirect"):
+            check_site(self.root)
+
+    def test_preview_does_not_ship(self):
+        self.change("index.html", "</main>", "<p>Private preview</p></main>")
+        with self.assertRaisesRegex(SiteError, "retired content"):
+            check_site(self.root)
+
+    def test_unapproved_external_destination(self):
+        self.change("contact.html", "https://github.com/valg09", "https://example.org/")
+        with self.assertRaisesRegex(SiteError, "invalid destination"):
+            check_site(self.root)
+
+    def test_project_card_copy_removed(self):
+        self.change("projects.html", '<div class="tile-front">', '<div class="tile-front"><p>Draft</p>')
+        with self.assertRaisesRegex(SiteError, "project copy"):
+            check_site(self.root)
+
+    def test_no_demo_form(self):
+        self.change("contact.html", "</main>", "<form></form></main>")
+        with self.assertRaisesRegex(SiteError, "form"):
+            check_site(self.root)
+
+    def test_no_deprecated_links(self):
+        self.change("index.html", 'href="projects.html"', 'href="blog.html"')
+        with self.assertRaisesRegex(SiteError, "retired link"):
+            check_site(self.root)
+
     def test_primary_pages_link_to_certifications(self):
-        for name in ("index.html", "projects.html", "experience.html", "blog.html"):
+        for name in ("index.html", "projects.html", "experience.html", "contact.html"):
             with self.subTest(name=name):
                 nav = (self.root / name).read_text(encoding="utf-8").split("</nav>")[0]
                 self.assertIn('href="certs.html"', nav)
