@@ -57,6 +57,41 @@
         window.scrollTo({top: 0, behavior: reduce.matches ? 'instant' : 'smooth'});
     });
 
+    // Read the image and its alternative text from the same figure at both sizes.
+    const lab = document.querySelector('.lab-window');
+    if (lab) {
+        const switcher = lab.querySelector('.lab-switch');
+        const screens = lab.querySelectorAll('.lab-screens figure');
+        const expand = lab.querySelector('.lab-expand');
+        const viewer = document.getElementById('lab-zoom');
+        const preview = viewer.querySelector('img');
+
+        for (const button of switcher.querySelectorAll('button')) {
+            button.addEventListener('click', () => {
+                for (const screen of screens) {
+                    screen.hidden = screen.id !== button.getAttribute('aria-controls');
+                }
+                for (const choice of switcher.querySelectorAll('button')) {
+                    choice.setAttribute('aria-pressed', String(choice === button));
+                }
+            });
+        }
+        switcher.hidden = false;
+        if (typeof viewer.showModal === 'function') {
+            expand.hidden = false;
+            expand.addEventListener('click', () => {
+                const image = lab.querySelector('figure:not([hidden]) img');
+                preview.src = image.src;
+                preview.alt = image.alt;
+                viewer.showModal();
+            });
+            viewer.querySelector('button').addEventListener('click', () => viewer.close());
+            viewer.addEventListener('click', event => {
+                if (event.target === viewer) viewer.close();
+            });
+        }
+    }
+
     // Keep only local paths and a card ID. Deep links always have an HTML return path.
     const key = 'portfolio-project-entry';
     let visit = null;

@@ -49,10 +49,29 @@ class PortfolioChecks(unittest.TestCase):
         with self.assertRaisesRegex(SiteError, "interactive skills"):
             check_site(self.root)
 
-    def test_all_employers_are_reachable_from_home(self):
-        self.change("index.html", 'class="work-jump" href="experience.html#magnet"',
-                    'class="work-jump" href="experience.html#tcnj"')
-        with self.assertRaisesRegex(SiteError, "work links"):
+    def test_work_history_not_duplicated(self):
+        self.change("index.html", "</main>", '<aside class="work-panel"></aside></main>')
+        with self.assertRaisesRegex(SiteError, "work history belongs"):
+            check_site(self.root)
+
+    def test_every_screen_has_a_control(self):
+        self.change("index.html", 'aria-controls="screen-reference"', 'aria-controls="screen-practice"')
+        with self.assertRaisesRegex(SiteError, "screenshot controls"):
+            check_site(self.root)
+
+    def test_selected_screen_matches_visible_image(self):
+        self.change("index.html", 'aria-pressed="true"', 'aria-pressed="false"')
+        with self.assertRaisesRegex(SiteError, "visible figure"):
+            check_site(self.root)
+
+    def test_no_duplicate_visible_screens(self):
+        self.change("index.html", 'id="screen-practice" hidden', 'id="screen-practice"')
+        with self.assertRaisesRegex(SiteError, "visible figure"):
+            check_site(self.root)
+
+    def test_employer_list_stays_complete(self):
+        self.change("experience.html", '<section class="employer"', '<section class="other"')
+        with self.assertRaisesRegex(SiteError, "employer on Experience"):
             check_site(self.root)
 
     def test_internship_is_in_the_work_history(self):
@@ -74,7 +93,7 @@ class PortfolioChecks(unittest.TestCase):
             check_site(self.root)
 
     def test_missing_fragment_blocks_release(self):
-        self.change("index.html", "experience.html#citigroup", "experience.html#missing")
+        self.change("index.html", "experience.html#magnet", "experience.html#missing")
         output = self.root / "release"
         with self.assertRaisesRegex(SiteError, "broken link"):
             stage(self.root, output)
