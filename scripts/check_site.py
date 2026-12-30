@@ -112,7 +112,9 @@ class Page(HTMLParser):
         self.skills = 0
         self.skill_controls = 0
         self.skill_links = {}
-        self.work_links = []
+        self.screen_controls = set()
+        self.active_screen = []
+        self.visible_screens = []
         self.employers = set()
         self.card = None
         self.lab_links = 0
@@ -182,8 +184,15 @@ class Page(HTMLParser):
             self.skill_links[self.summary_id] = fields.get("href")
         if tag == "section" and "employer" in classes:
             self.employers.add(identifier)
-        if tag == "a" and "work-jump" in classes:
-            self.work_links.append(fields.get("href"))
+        if self.name == "index.html":
+            if {"work-panel", "work-jump", "employer", "career-role"} & set(classes):
+                self.fail("work history belongs on the experience page")
+            if tag == "figure" and (identifier or "").startswith("screen-") and "hidden" not in fields:
+                self.visible_screens.append(identifier)
+            if tag == "button" and (fields.get("aria-controls") or "").startswith("screen-"):
+                self.screen_controls.add(fields["aria-controls"])
+                if fields.get("aria-pressed") == "true":
+                    self.active_screen.append(fields["aria-controls"])
         if tag == "article" and "project-card" in classes:
             self.cards += 1
             self.slate_cards += "project-card--slate" in classes
@@ -337,9 +346,14 @@ def check_site(root):
         for (target, marker), origin in page.entries:
             if not origin or pages[target].returns.get(marker) != (name, origin):
                 raise SiteError(f"{name}: wrong return path from {target}#{marker}")
-    employer_links = {"experience.html#" + key for key in pages["experience.html"].employers if key}
-    if set(home.work_links) != employer_links or len(home.work_links) != len(employer_links):
-        raise SiteError("Homepage work links must match the experience page")
+    if pages["experience.html"].employers != {"upwork", "tcnj", "citigroup", "magnet", "sepal-ai"}:
+        raise SiteError("Missing or unexpected employer on Experience")
+    if ("experience.html", "") not in home.links:
+        raise SiteError("Experience must remain accessible from Home")
+    if home.screen_controls != {"screen-progress", "screen-practice", "screen-reference"}:
+        raise SiteError("Check the three screenshot controls")
+    if len(home.active_screen) != 1 or home.visible_screens != home.active_screen:
+        raise SiteError("Selected screenshot must match the visible figure")
     reached = {"index.html"}
     pending = ["index.html"]
     while pending:
