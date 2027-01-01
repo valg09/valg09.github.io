@@ -108,7 +108,7 @@ nav {
 .hero {
     background: linear-gradient(-45deg, #0A0F1F, #1E3A8A, #1E40AF, #0F172A);
     background-size: 400% 400%;
-    animation: gradientShift 20s ease infinite;
+    animation: none;
     padding: 80px 20px 70px;
     text-align: center;
     color: #ffffff;
@@ -196,20 +196,6 @@ nav {
     border-radius: 50%;
     position: relative;
     display: inline-block;
-}
-
-.status-dot::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background-color: var(--success);
-    animation: pulse 2s ease-out infinite;
-}
-
-@keyframes pulse {
-    0%   { transform: scale(1); opacity: 0.8; }
-    100% { transform: scale(2.2); opacity: 0; }
 }
 
 .hero-tagline {
@@ -344,7 +330,7 @@ nav {
 
 .marquee-content {
     display: inline-block;
-    animation: marqueeScroll 43s linear infinite;
+    animation: marqueeScroll 48s linear infinite;
 }
 
 .marquee-content span {

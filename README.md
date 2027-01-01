@@ -2,7 +2,9 @@
 
 [Portfolio](https://valg09.github.io/) · [Projects](https://valg09.github.io/projects.html) · [Certifications](https://valg09.github.io/certs.html) · [Workflow runs](https://github.com/valg09/valg09.github.io/actions)
 
-Static HTML, CSS and JavaScript served by GitHub Pages. The site includes 15 project records. Résumé and GAP Lab invitation links open an email draft. The site has no form submission endpoint.
+[Release history](CHANGELOG.md) · [Portfolio Website project](https://valg09.github.io/project-s3-portfolio.html)
+
+I build and maintain this site with HTML, CSS and JavaScript on GitHub Pages. The site includes 15 project records. Résumé and GAP Lab invitation links open an email draft. The site has no form submission endpoint.
 
 ## Check a change locally
 
@@ -25,10 +27,22 @@ python3 scripts/check_site.py --output dist
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [localhost](http://127.0.0.1:8000/). Check the menu on a narrow screen, the project disclosures with Enter and Escape, the certification screenshots and the privacy dialog. Open a featured project, return to its card and repeat from Projects. The same record should return to the correct starting point.
+Open [localhost](http://127.0.0.1:8000/). Check the menu on a narrow screen, the project disclosures with Enter and Escape, the GAP Lab gallery on Home and its project page and the privacy dialog. Open a featured project, return to its card and repeat from Projects. The same record should return to the correct starting point.
 
 ## Publishing
 
 [Portfolio checks](.github/workflows/portfolio.yml) run on pull requests and pushes to main. The verification job stages only the files in [the public file list](scripts/check_site.py). The branch-based Pages publisher uses [the site exclusions](_config.yml) separately. Keep private files out of the repository.
 
-Before merging, review the changes and confirm that verification passed on the current commit. After merging, check the Pages run for the resulting main commit. To roll back, revert the merge on a new branch and submit the revert through the same checks.
+### Versioned releases
+
+1. Update `VERSION` in the site checks, the public footers and [the change log](CHANGELOG.md) together. Review the staged site and the Git diff before pushing a branch. The public repository itself must contain no private drafts, personal documents, credentials or app data.
+2. Open a pull request. Check the current head revision and the read-only verification run before merging.
+3. For a release, use a squash title of `Release portfolio vX.Y` with the matching version. The GitHub pull request number may follow in parentheses. Ordinary merges do not create releases.
+4. Confirm the Pages deployment for that commit. The release job compares the live homepage and portfolio entry with the tested files, checks that main has not moved and creates a GitHub release for that commit. Only the release job can write repository contents. It runs without checking out the repository and leaves existing tags untouched.
+5. For rollback, revert the merge on a new branch, run the same checks, and confirm the restored Pages deployment. Issue a new version for any subsequent fix. Keep earlier tags intact.
+
+## Planned AWS work
+
+I plan to keep the frontend static, put the files in a private Amazon S3 bucket and use [CloudFront origin access control](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html) with HTTPS. The backend will be separate from S3.
+
+The first API features I plan to build are private review of résumé requests and expiring GAP Lab invitations. I will keep résumé delivery manual. The design calls for server-side validation, rate limits, authenticated dashboard access and minimal request data. The current site only opens email drafts.

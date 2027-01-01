@@ -5,7 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.check_site import PUBLIC_FILES, LAB_REQUEST, ROOT, SiteError, check_site, refresh_assets, stage
+from scripts.check_site import (
+    CREDLY, LAB_REQUEST, PUBLIC_FILES, ROOT, STYLES, VERSION, SiteError, check_site, refresh_assets, stage,
+)
 
 
 class PortfolioChecks(unittest.TestCase):
@@ -32,10 +34,10 @@ class PortfolioChecks(unittest.TestCase):
 
     def test_catalog_and_routes(self):
         _, returns = check_site(self.root)
-        self.assertEqual(returns, 21)
+        self.assertEqual(returns, 22)
 
-    def test_five_skills_with_full_card_controls(self):
-        self.change("index.html", 'class="tile-toggle" id="skill-aws"', 'id="skill-aws"')
+    def test_five_expandable_skills(self):
+        self.change("index.html", '<summary id="skill-aws">', '<summary>')
         with self.assertRaisesRegex(SiteError, "interactive skills"):
             check_site(self.root)
 
@@ -45,7 +47,7 @@ class PortfolioChecks(unittest.TestCase):
             check_site(self.root)
 
     def test_homepage_skills_cannot_sprawl(self):
-        self.change("index.html", '</main>', '<div class="skill-card"></div></main>')
+        self.change("index.html", '</main>', '<details class="skill-row"></details></main>')
         with self.assertRaisesRegex(SiteError, "interactive skills"):
             check_site(self.root)
 
@@ -55,18 +57,29 @@ class PortfolioChecks(unittest.TestCase):
             check_site(self.root)
 
     def test_every_screen_has_a_control(self):
-        self.change("index.html", 'aria-controls="screen-reference"', 'aria-controls="screen-practice"')
+        self.change("index.html", 'for="workshop-sync"', 'for="workshop-practice"')
         with self.assertRaisesRegex(SiteError, "screenshot controls"):
             check_site(self.root)
 
     def test_selected_screen_matches_visible_image(self):
-        self.change("index.html", 'aria-pressed="true"', 'aria-pressed="false"')
+        self.change("index.html", 'value="analytics" checked', 'value="analytics"')
         with self.assertRaisesRegex(SiteError, "visible figure"):
             check_site(self.root)
 
     def test_no_duplicate_visible_screens(self):
-        self.change("index.html", 'id="screen-practice" hidden', 'id="screen-practice"')
+        self.change("project-cloud-workshop.html", 'value="practice"', 'value="practice" checked')
         with self.assertRaisesRegex(SiteError, "visible figure"):
+            check_site(self.root)
+
+    def test_enlarge_opens_the_selected_image(self):
+        self.change("index.html", 'href="gap-practice.jpg"', 'href="gap-exams.jpg"')
+        with self.assertRaisesRegex(SiteError, "enlargement links"):
+            check_site(self.root)
+
+    def test_bio_has_a_working_return_path(self):
+        self.change("project-ai-collaboration.html", "index.html#open-ai-collaboration",
+                    "index.html#open-habitat")
+        with self.assertRaisesRegex(SiteError, "wrong return path"):
             check_site(self.root)
 
     def test_employer_list_stays_complete(self):
@@ -105,7 +118,7 @@ class PortfolioChecks(unittest.TestCase):
             check_site(self.root)
 
     def test_asset_edits_require_fresh_urls(self):
-        for name in ("style.css", "polish.css", "site.js"):
+        for name in STYLES + ("site.js",):
             with self.subTest(asset=name):
                 with (self.root / name).open("a", encoding="utf-8") as file:
                     file.write("\n/* changed */\n")
@@ -165,7 +178,7 @@ class PortfolioChecks(unittest.TestCase):
             check_site(self.root)
 
     def test_invitation_destination(self):
-        self.change("certs.html", LAB_REQUEST, "https://example.org/draft")
+        self.change("project-cloud-workshop.html", LAB_REQUEST, "https://example.org/draft")
         with self.assertRaisesRegex(SiteError, "invalid destination"):
             check_site(self.root)
 
@@ -190,6 +203,50 @@ class PortfolioChecks(unittest.TestCase):
         self.change("index.html", "</main>", "<p>Private preview</p></main>")
         with self.assertRaisesRegex(SiteError, "retired content"):
             check_site(self.root)
+
+    def test_public_pages_do_not_inherit_staging_robots(self):
+        self.change("contact.html", "</head>", '<meta name="robots" content="noindex"></head>')
+        with self.assertRaisesRegex(SiteError, "robots"):
+            check_site(self.root)
+
+    def test_reject_mixed_release_versions(self):
+        self.change("contact.html", f" {VERSION}</span>", " v0.0</span>")
+        with self.assertRaisesRegex(SiteError, "release version"):
+            check_site(self.root)
+
+    def test_credly_on_certifications_only(self):
+        self.change("certs.html", CREDLY, "https://github.com/valg09")
+        with self.assertRaisesRegex(SiteError, "Credly"):
+            check_site(self.root)
+
+    def test_private_files_are_not_referenced_in_scripts(self):
+        self.change("site.js", "'use strict';", "'use strict'; // review-data.js")
+        with self.assertRaisesRegex(SiteError, "private material"):
+            check_site(self.root)
+
+    def test_secret_in_page_blocks_staging(self):
+        self.change("index.html", "</main>", "<!-- " + "AKIA" + "Z" * 16 + " --></main>")
+        output = self.root / "release"
+        with self.assertRaisesRegex(SiteError, "possible credential"):
+            stage(self.root, output)
+        self.assertFalse(output.exists())
+
+    def test_no_third_party_styles_or_images(self):
+        with (self.root / "pages.css").open("a", encoding="utf-8") as file:
+            file.write('\n@import "https://example.org/theme.css";\n')
+        with self.assertRaisesRegex(SiteError, "CSS resource"):
+            check_site(self.root)
+
+    def test_no_extra_email_recipients(self):
+        self.change("project-cloud-workshop.html", LAB_REQUEST, LAB_REQUEST + "&amp;bcc=example@example.org")
+        with self.assertRaisesRegex(SiteError, "invalid destination"):
+            check_site(self.root)
+
+    def test_s3_and_backend_are_plans(self):
+        entry = (self.root / "project-s3-portfolio.html").read_text(encoding="utf-8")
+        for text in ("<dt>Live now</dt>", "GitHub Pages", "<dt>Planned hosting</dt>",
+                     "Amazon S3", "CloudFront", "<dt>Planned backend</dt>", "GAP Lab", "résumé"):
+            self.assertIn(text, entry)
 
     def test_unapproved_external_destination(self):
         self.change("contact.html", "https://github.com/valg09", "https://example.org/")

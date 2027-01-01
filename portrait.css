@@ -1,0 +1,99 @@
+/* The subject is centered near the top of the original square photograph. */
+.hero-layout .portrait {
+    display:block;
+    position:relative;
+    width:clamp(14rem,19.8vw,17.5rem);
+    aspect-ratio:1;
+    border:5px solid #fff;
+    outline:1px solid #acc5dc;
+    overflow:hidden;
+    isolation:isolate;
+    border-radius:50%;
+    align-self:center;
+    box-shadow:0 10px 26px -9px #1b3d6440;
+    background:#d9e6f2;
+}
+.hero-layout .portrait .hero-photo,
+.hero-layout .portrait .hero-photo:hover {
+    display:block;
+    width:187%;
+    height:187%;
+    margin:0;
+    border:none;
+    outline:none;
+    border-radius:0;
+    box-shadow:none;
+    position:absolute;
+    top:-19.14%;
+    left:-43.5%;
+    max-width:none;
+    transform:none;
+    transition:none;
+}
+.hero-layout .hero-content {
+    display:grid;
+    max-width:none;
+    grid-template-columns:auto minmax(0,1fr);
+    column-gap:clamp(1.15rem,2vw,1.9rem);
+    overflow-wrap:anywhere;
+}
+.hero-layout .identity {display:contents}
+.hero-layout .portrait {grid-row:1/3;grid-column:1}
+.hero-layout .identity > div {grid-column:2;align-self:end}
+.hero-layout .identity h1 {font-size:clamp(2.7rem,4.4vw,4rem)}
+.hero-layout .hero-tagline {grid-column:2;align-self:start;margin:.92rem 0 0;max-width:43ch}
+.hero-layout .hero-content .hero-buttons {
+    grid-column:1/-1;
+    margin:1.55rem auto 0;
+    width:100%;
+    max-width:38rem;
+}
+.hero-layout .social-row {grid-column:1/-1;justify-content:center;margin:.8rem auto 0;width:100%}
+@media(min-width:52.01rem) {
+    .hero-layout,.explore-band,.home-projects {max-width:80rem;width:100%}
+    .explore-band,.home-projects {width:92%}
+    .hero-layout,.explore-band {
+        grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);
+        gap:clamp(1.7rem,3.7vw,3.3rem);
+    }
+    .hero-layout .identity > div .hero-title {font-size:clamp(1rem,1.35vw,1.17rem);text-wrap:balance}
+}
+@media(min-width:52.01rem) and (max-width:71rem) {
+    .hero-layout,.explore-band {grid-template-columns:minmax(0,1.27fr) minmax(0,1fr);gap:1.65rem}
+    .hero-layout .portrait {grid-row:1;width:clamp(12rem,20vw,14.3rem)}
+    .hero-layout .identity > div {align-self:center}
+    .hero-layout .identity h1 {font-size:clamp(2rem,3.85vw,2.7rem)}
+    .hero-layout .hero-tagline {grid-column:1/-1;max-width:54ch;margin-top:1.25rem}
+    .hero-layout .hero-content .hero-buttons {margin-top:1.1rem}
+}
+@media(max-width:52rem) {
+    .hero-layout .hero-content {display:flex;flex-direction:column;align-items:center;text-align:center}
+    .hero-layout .portrait {width:clamp(11.5rem,55vw,15rem);margin:0 auto 1.05rem;border-width:4px}
+    .hero-layout .identity > div {align-self:center}
+    .hero-layout .identity h1 {font-size:clamp(2.45rem,9.7vw,3.2rem)}
+    .hero-layout .hero-title {text-wrap:balance}
+    .hero-layout .hero-tagline {margin:1rem auto 0;max-width:44ch;text-align:left}
+    .hero-layout .hero-content .hero-buttons {margin-top:1.2rem}
+    .hero-layout .social-row {margin-top:.62rem}
+}
+.hero-layout .hero-tagline,.hero .bio p,.skill-body p,#connect-title {overflow-wrap:anywhere}
+
+/* Put the longer introduction below the portrait and name, keeping the buttons together. */
+@media(min-width:71.01rem) {
+    .hero-layout .portrait {grid-row:1}
+    .hero-layout .identity > div {align-self:center}
+    .hero-layout .hero-tagline {
+        grid-column:1/-1;
+        max-width:66ch;
+        font-size:1.08rem;
+        margin:1.4rem auto 0;
+    }
+}
+@media(min-width:52.01rem) and (max-width:71rem){
+    .hero-layout {grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}
+}
+.hero .bio .personal-note {margin-top:.8rem}
+.hero .bio p {line-height:1.5}
+@media(max-width:52rem) {
+    .hero-layout .hero-tagline {max-width:52ch}
+}

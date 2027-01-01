@@ -57,39 +57,133 @@
         window.scrollTo({top: 0, behavior: reduce.matches ? 'instant' : 'smooth'});
     });
 
-    // Read the image and its alternative text from the same figure at both sizes.
-    const lab = document.querySelector('.lab-window');
-    if (lab) {
-        const switcher = lab.querySelector('.lab-switch');
-        const screens = lab.querySelectorAll('.lab-screens figure');
-        const expand = lab.querySelector('.lab-expand');
-        const viewer = document.getElementById('lab-zoom');
-        const preview = viewer.querySelector('img');
+    // Native details/summary handles keyboard and no-script use. Animate height only.
+    for (const row of document.querySelectorAll('details.skill-row')) {
+        const summary = row.querySelector('summary');
+        const panel = row.querySelector('.skill-content');
+        let running;
+        let expanding = false;
+        function toggleSkill(opening) {
+            if (reduce.matches || !panel.animate) {
+                running?.cancel();
+                running = null;
+                row.open = opening;
+                return;
+            }
+            const start = row.open ? panel.getBoundingClientRect().height : 0;
+            running?.cancel();
+            expanding = opening;
+            if (opening) row.open = true;
+            const end = opening ? panel.scrollHeight : 0;
+            running = panel.animate([{height: start + 'px'}, {height: end + 'px'}],
+                {duration: opening ? 185 : 155, easing: 'ease-out'});
+            running.onfinish = () => {
+                row.open = opening;
+                running = null;
+            };
+        }
+        summary.addEventListener('click', event => {
+            event.preventDefault();
+            toggleSkill(running ? !expanding : !row.open);
+        });
+        row.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && row.open) {
+                event.preventDefault();
+                toggleSkill(false);
+                summary.focus({preventScroll:true});
+            }
+        });
+    }
 
-        for (const button of switcher.querySelectorAll('button')) {
-            button.addEventListener('click', () => {
-                for (const screen of screens) {
-                    screen.hidden = screen.id !== button.getAttribute('aria-controls');
+    // Use the same address for the draft, clipboard and manual fallback.
+    const copy = document.querySelector('.copy-contact');
+    const contact = document.querySelector('.gv-contact-links .gv-solid, .topic-email');
+    if (contact && copy && navigator.clipboard?.writeText) {
+        const fallback = document.querySelector('.email-fallback');
+        const address = decodeURIComponent(new URL(contact.href).pathname);
+        const text = copy.querySelector('span');
+        const original = text.textContent;
+        let restore;
+        copy.hidden = false;
+        if (fallback) fallback.hidden = true;
+        copy.addEventListener('click', async () => {
+            clearTimeout(restore);
+            try {
+                await navigator.clipboard.writeText(address);
+                copy.classList.remove('tip-dismissed');
+                copy.dataset.copied = '';
+                text.textContent = 'Copied';
+                restore = setTimeout(() => {
+                    delete copy.dataset.copied;
+                    text.textContent = original;
+                }, 2400);
+            } catch {
+                copy.hidden = true;
+                // Provide a selectable fallback instead of a false success state.
+                const target = fallback || contact;
+                target.hidden = false;
+                target.focus({preventScroll:true});
+                const range = document.createRange();
+                range.selectNodeContents(target);
+                const selection = window.getSelection();
+                if (selection) {
+                    selection.removeAllRanges();
+                    selection.addRange(range);
                 }
-                for (const choice of switcher.querySelectorAll('button')) {
-                    choice.setAttribute('aria-pressed', String(choice === button));
-                }
-            });
+            }
+        });
+    }
+
+    // Native choices + links to the original images still work without JavaScript.
+    const gallery = document.querySelector('.lab-shots');
+    const zoom = document.querySelector('#lab-zoom');
+    if (gallery && zoom?.showModal) {
+        const original = Array.from(gallery.querySelectorAll('input.view-switch'));
+        const images = Array.from(gallery.querySelectorAll('.screen img'));
+        const active = zoom.querySelector('img');
+        const title = zoom.querySelector('strong');
+        const switches = zoom.querySelector('.zoom-controls');
+        const names = original.map(choice => choice.labels[0].textContent);
+        const controls = names.map((name, i) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = name;
+            button.addEventListener('click', () => select(i));
+            switches.append(button);
+            return button;
+        });
+        let position = 0;
+        const openers = Array.from(gallery.querySelectorAll('.enlarge'));
+        function select(i) {
+            position = i;
+            original[i].checked = true;
+            active.src = images[i].src;
+            active.alt = images[i].alt;
+            title.textContent = document.getElementById(original[i].getAttribute('aria-describedby')).textContent;
+            controls.forEach((control, n) => control.setAttribute('aria-pressed', String(n === i)));
         }
-        switcher.hidden = false;
-        if (typeof viewer.showModal === 'function') {
-            expand.hidden = false;
-            expand.addEventListener('click', () => {
-                const image = lab.querySelector('figure:not([hidden]) img');
-                preview.src = image.src;
-                preview.alt = image.alt;
-                viewer.showModal();
+        openers.forEach((opener, i) => {
+            opener.setAttribute('aria-haspopup','dialog');
+            opener.setAttribute('aria-controls',zoom.id);
+            opener.addEventListener('click', event => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                select(i);
+                zoom.showModal();
             });
-            viewer.querySelector('button').addEventListener('click', () => viewer.close());
-            viewer.addEventListener('click', event => {
-                if (event.target === viewer) viewer.close();
-            });
-        }
+        });
+        zoom.querySelector('.zoom-close').addEventListener('click', () => zoom.close());
+        zoom.addEventListener('keydown', event => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+            event.preventDefault();
+            select((position + (event.key === 'ArrowRight' ? 1 : -1) + original.length) % original.length);
+            controls[position].focus({preventScroll:true});
+        });
+        zoom.addEventListener('click', event => {
+            if (event.target === zoom) zoom.close();
+        });
+        zoom.addEventListener('close', () => openers[position].focus({preventScroll:true}));
     }
 
     // Keep only local paths and a card ID. Deep links always have an HTML return path.
@@ -120,7 +214,7 @@
         const link = event.target.closest('a[href]');
         if (!link || link.target === '_blank') return;
         closeMenu();
-        if (link.hasAttribute('data-project-entry')) {
+        if (link.matches('[data-project-entry],[data-bio-project]')) {
             const id = link.closest('details')?.querySelector('summary')?.id || link.id;
             try {
                 history.replaceState({...history.state, portfolioSource: id}, '');
@@ -136,17 +230,28 @@
         }
     });
 
-    // A link from the AWS card should land on the training example, already open.
-    function openLinkedTraining() {
+    // A direct skill link reveals the supporting details. Normal page visits stay compact.
+    function openEvidence() {
+        if (['#ai-review', '#reporting'].includes(location.hash)) {
+            const example = document.getElementById(location.hash.slice(1))?.querySelector('details.report-method');
+            if (example) example.open = true;
+        }
         if (location.hash === '#aws-labs') {
             const training = document.querySelector('details#aws-labs');
             if (training) training.open = true;
         }
     }
 
+    function syncCategory() {
+        for (const item of document.querySelectorAll('.catalog-jumps a')) {
+            if (item.hash === location.hash) item.setAttribute('aria-current', 'location');
+            else item.removeAttribute('aria-current');
+        }
+    }
+
     function restoreCard(id) {
         const control = document.getElementById(id);
-        if (!control?.matches('summary.tile-toggle, a[data-project-entry]')) return;
+        if (!control?.matches('summary.tile-toggle, a[data-project-entry], a[data-bio-project]')) return;
         if (control.matches('summary')) control.parentElement.open = true;
         requestAnimationFrame(() => {
             control.focus({preventScroll: true});
@@ -158,7 +263,8 @@
     }
     window.addEventListener('pageshow', () => {
         layout();
-        openLinkedTraining();
+        openEvidence();
+        syncCategory();
         const id = history.state?.portfolioSource;
         restoreCard(id || location.hash.slice(1));
         if (id) {
@@ -170,7 +276,8 @@
     window.addEventListener('hashchange', () => {
         closeMenu();
         if (privacy.open) privacy.close();
-        openLinkedTraining();
+        openEvidence();
+        syncCategory();
         restoreCard(location.hash.slice(1));
     });
     document.addEventListener('keydown', event => {
@@ -204,17 +311,7 @@
             if (!frame) frame = requestAnimationFrame(update);
         }, {passive:true});
         window.addEventListener('resize', update);
+        if (window.ResizeObserver) new ResizeObserver(update).observe(document.body);
         update();
-    }
-    if ('IntersectionObserver' in window && !reduce.matches) {
-        const observer = new IntersectionObserver(entries => {
-            for (const entry of entries) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    observer.unobserve(entry.target);
-                }
-            }
-        });
-        document.querySelectorAll('.fade-in').forEach(section => observer.observe(section));
     }
 })();
