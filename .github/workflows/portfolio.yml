@@ -16,6 +16,10 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+    outputs:
+      version: ${{ steps.record.outputs.version }}
+      homepage: ${{ steps.record.outputs.homepage }}
+      project: ${{ steps.record.outputs.project }}
     steps:
       - name: Check out the proposed revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,6 +31,12 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Validate and stage the public files
         run: python3 scripts/check_site.py --output dist
+      - name: Record the version and page checksums
+        id: record
+        run: |
+          python3 -c 'from scripts.check_site import VERSION; print("version=" + VERSION)' >> "$GITHUB_OUTPUT"
+          echo "homepage=$(sha256sum dist/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "project=$(sha256sum dist/project-s3-portfolio.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Upload the verified Pages artifact
         if: >-
           github.ref == 'refs/heads/main' &&
@@ -59,3 +69,62 @@ jobs:
       - name: Publish the artifact from this run
         id: release
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  release:
+    name: Record verified release
+    needs: verify
+    if: >-
+      github.repository == 'valg09/valg09.github.io' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      startsWith(github.event.head_commit.message, 'Release portfolio v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    concurrency: portfolio-versioned-release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+    # No checkout, downloaded scripts or third-party actions in the release job.
+    steps:
+      - name: Match the release title and the live Pages files
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+          HOME_DIGEST: ${{ needs.verify.outputs.homepage }}
+          PROJECT_DIGEST: ${{ needs.verify.outputs.project }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^v[0-9]+[.][0-9]+([.][0-9]+)?$ ]]
+          title="${MESSAGE%%$'\n'*}"
+          [[ "$title" == "Release portfolio $VERSION" || "$title" == "Release portfolio $VERSION (#"*")" ]]
+          check_page() {
+            curl --proto '=https' --fail --silent --show-error --max-time 12 \
+              "https://valg09.github.io/$1?revision=$GITHUB_SHA" -o page.html &&
+              [[ "$(sha256sum page.html | cut -d' ' -f1)" == "$2" ]]
+          }
+          for attempt in {1..30}; do
+            if check_page index.html "$HOME_DIGEST" && check_page project-s3-portfolio.html "$PROJECT_DIGEST"; then
+              echo "GitHub Pages matches both staged files."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Published files did not match. No release created."
+          exit 1
+      - name: Tag this exact main commit and publish release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          head=$(gh api "$repo/branches/main" --jq .commit.sha)
+          [[ "$head" == "$GITHUB_SHA" ]] || { echo "::error::Main moved"; exit 1; }
+          tags=$(gh api "$repo/git/matching-refs/tags/$VERSION" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$VERSION" <<< "$tags"; then
+            echo "Tag already exists. Leaving it unchanged."
+            exit 0
+          fi
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Portfolio $VERSION" \
+            --notes "[Live portfolio](https://valg09.github.io/) · [Release notes](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/CHANGELOG.md) · [Verification](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"

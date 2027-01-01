@@ -1,0 +1,391 @@
+/* Secondary pages share a compact masthead and the same paper width as the home sections. */
+@media screen {
+    body:has(.section-mast,.portfolio-overview,.missing-page) {
+        background:radial-gradient(ellipse 84% 26rem at 76% 0,#d4e6f8 0%,transparent 88%),#e5ebf2;
+    }
+    body > main:is(.page-container,.gv-main), .gv-story.gv-contact {
+        --inset:clamp(1.3rem,3.4vw,2.55rem);
+        --radius:1.1rem;
+        padding:var(--inset);
+        min-height:0;
+        border:1px solid #bdccdc;
+        border-radius:var(--radius);
+        background:#fbfcfe;
+        box-shadow:0 8px 28px #1f426510,0 2px 5px #1f426505;
+        margin-top:clamp(1.35rem,3.1vw,2.5rem);
+    }
+    body > main:is(.work-history,.portfolio-projects) {width:min(68rem,calc(100% - 2rem))}
+    body > main.cert-page {width:min(62rem,calc(100% - 2rem))}
+    body > main.portfolio-overview {width:min(57rem,calc(100% - 2rem))}
+    body > main:has(.gv-contact) {flex-grow:0;margin-bottom:auto}
+    .gv-story.gv-contact {width:min(51rem,calc(100% - 2rem));max-width:none;margin-bottom:0}
+    .section-mast {
+        display:flex; align-items:center; justify-content:space-between; gap:1rem;
+        margin:calc(-1 * var(--inset)) calc(-1 * var(--inset)) 0;
+        border-radius:var(--radius) var(--radius) 0 0;
+        padding:.78rem var(--inset);
+        position:relative; isolation:isolate; overflow:hidden;
+        background:linear-gradient(108deg,#f4f8fe 5%,#e9f3ff 60%,#dcedfc);
+        border-bottom:1px solid #c3d6ec;
+    }
+    .section-mast::before {
+        content:""; position:absolute; inset:0 0 0 25%; z-index:-1;
+        background:radial-gradient(#5984ab4d .8px,transparent 1px) 0 0/13px 13px;
+        mask-image:linear-gradient(90deg,transparent,#000);
+    }
+    .section-mast::after {
+        content:""; height:3px; width:3.6rem; position:absolute; bottom:0; left:var(--inset);
+        background:#326ac2; border-radius:1rem 1rem 0 0;
+    }
+    .section-mast h1 {
+        color:#142f50; margin:0; font-weight:700; line-height:1.12;
+        font-size:clamp(2rem,4.3vw,2.92rem); letter-spacing:-.047em;
+    }
+    .section-mast .mast-label {min-width:0;padding:.78rem 0}
+    .section-mast .page-emblem, .section-mast .postmark {
+        width:clamp(7rem,16vw,10.6rem);height:auto;flex-shrink:0;display:block;
+    }
+    .line-icon {width:1.15rem;height:1.15rem;flex-shrink:0}
+    .page-container :is(a,button,summary):focus-visible {outline:3px solid #265eb9;outline-offset:3px}
+    /* Work history uses the actual company headings as the left-hand index. */
+    .employer-list {margin:0}
+    .work-history .employer {padding-block:1.9rem 1.65rem}
+    .work-history .employer:last-child {padding-bottom:0}
+    .work-history .employer-head {align-items:flex-start}
+    .work-history .employer-head h2 {font-size:1.25rem;text-wrap:balance;line-height:1.28;letter-spacing:-.023em}
+    .work-history .employer-head p {font-size:.94rem;margin-top:.18rem}
+    .work-history .work-icon {
+        background:#e6efff;border-radius:.8rem;border:1px solid #cbddf6;color:#2554a5;
+        width:2.8rem;height:2.8rem;display:grid;place-items:center;flex-shrink:0;
+    }
+    :is(#sepal-ai,#tcnj) .work-icon {background:#def4f4;color:#116271;border-color:#c2e7e8}
+    .work-history .role-list {border-color:#bfd4e8}
+    .work-history .career-role header {align-items:baseline;gap:.3rem .9rem}
+    .work-history .career-role h3 {font-size:1.105rem;line-height:1.34;color:#152f50;letter-spacing:-.014em;text-wrap:pretty}
+    .work-history .career-role .role-dates {font-size:.9rem;color:#4a6686;font-variant-numeric:tabular-nums;letter-spacing:.004em}
+    .work-history .career-role>p {margin-top:.55rem;line-height:1.58;color:#3a506b}
+    .work-history .career-role::before {
+        width:.58rem;height:.58rem;background:#3168b3;border:2px solid #fbfcfe;
+        box-sizing:border-box;outline:1px solid #94b4da;top:.45rem;left:-2.26rem;
+    }
+    .work-history .career-role+.career-role {margin-top:1.7rem}
+    .work-history .career-role:target::before {background:#15665d;outline:3px solid #97d6c9}
+    .report-method summary {
+        display:flex;align-items:center;gap:.52rem;list-style:none;
+        padding:.57rem .1rem;min-height:44px;color:#1c50a0; font-size:.95rem;
+    }
+    .report-method summary::-webkit-details-marker {display:none}
+    .report-method summary::before {
+        content:''; width:1.37rem; height:1.37rem; flex:none;
+        background:linear-gradient(currentColor 0 0) center/10px 2px no-repeat,
+                   linear-gradient(currentColor 0 0) center/2px 10px no-repeat,#e0edfe;
+        border-radius:50%;
+    }
+    .report-method[open] summary::before {background-size:10px 2px,0 0,auto;background-color:#d9eaff}
+    .report-method .report-copy {padding:.95rem 1rem;background:#edf4fc;margin-top:.18rem}
+    @media(min-width:54rem) {
+        .work-history .employer {
+            display:grid;grid-template-columns:minmax(0,.38fr) minmax(0,1fr);
+            gap:clamp(1.3rem,2.8vw,2.45rem);align-items:start;
+        }
+        .work-history .role-list {margin:0;padding-left:1.95rem}
+        .work-history .employer-head {position:sticky;top:6.6rem;gap:.8rem}
+        .work-history .employer-head h2 {font-size:clamp(1.09rem,1.7vw,1.29rem);text-wrap:pretty}
+        .work-history .employer-head .work-icon {width:2.5rem;height:2.5rem}
+        .work-history .employer-head .work-icon .glyph {width:1.27rem;height:1.27rem}
+    }
+    @media(max-width:53.99rem) {
+        .work-history .role-list {margin:1rem 0 0 1.38rem;padding-left:1.34rem}
+        .work-history .career-role::before {left:-1.65rem}
+    }
+    /* Project index. Totals stay next to each heading, outside the navigation. */
+    [data-area=cloud] {--tone:#2257ae;--tint:#e3edff;--rim:#c6daf3}
+    [data-area=data] {--tone:#126076;--tint:#def2f6;--rim:#bddfe5}
+    [data-area=home] {--tone:#166149;--tint:#dcf4eb;--rim:#b7dfd1}
+    .portfolio-projects .catalog-jumps {margin-top:1.6rem}
+    .portfolio-projects .catalog-jumps a {
+        padding:.76rem 1.05rem;min-height:3.3rem;gap:.55rem;background:#eff5fd;
+        font-size:.97rem; color:#1e477c; border-color:#bfd2e9;border-radius:.72rem;
+        transition:color .18s,background-color .18s,border-color .18s;
+    }
+    .catalog-jumps a .line-icon {width:1rem;height:1rem}
+    .portfolio-projects .catalog-jumps a:is(:hover,:focus-visible,[aria-current]) {
+        color:#133f87; background:#dfeeff; border-color:#80a6d7
+    }
+    .portfolio-projects .group-title {gap:.55rem .9rem;margin-bottom:1.05rem;flex-wrap:wrap}
+    .portfolio-projects .group-title h2 {
+        font-size:clamp(1.2rem,2.2vw,1.48rem);line-height:1.32;color:#173656;
+        font-weight:680;letter-spacing:-.025em;display:flex;align-items:center;gap:.68rem;
+    }
+    .portfolio-projects .group-title h2::before {
+        content:"";height:1.06em;width:.25rem;background:var(--tone);border-radius:.3rem;flex:none;
+    }
+    .portfolio-projects .group-title h2:target {color:var(--tone)}
+    .portfolio-group .group-count {color:#455e7c;font-size:.92rem}
+    .portfolio-projects .portfolio-group+.portfolio-group {margin-top:2.25rem;padding-top:2.1rem}
+    .portfolio-grid .project-card:not(.project-card--slate) {--face:#f7faff;--reverse:#edf4ff}
+    .portfolio-grid .tile-heading .icon-chip {height:2.62rem;width:2.62rem;border-radius:.75rem}
+    .portfolio-grid .tile-heading .glyph {height:1.36rem;width:1.36rem}
+    .portfolio-grid .project-card:not(.project-card--slate) .icon-chip {
+        background:var(--tint);color:var(--tone);border-color:var(--rim);
+    }
+    .portfolio-grid .project-card--slate .icon-chip {background:#f1f5f9;color:#46617e}
+    .portfolio-grid .tile-heading h3 {letter-spacing:-.018em;line-height:1.36}
+    .portfolio-grid .project-card .tile-stage {font-size:.918rem}
+    .portfolio-grid .tile-back .tile-back-title {font-size:1rem}
+    /* Put the return action near the title. Only offer neighbors in this project group. */
+    body > main.portfolio-overview {padding-top:.65rem}
+    .portfolio-overview .return-links {margin:0 0 .55rem}
+    .portfolio-overview .return-links .portfolio-back {
+        margin:0;font-size:.96rem;line-height:1.35;text-decoration:none;gap:.57rem;color:#234f8c;
+    }
+    .portfolio-overview .return-links .portfolio-back:hover {text-decoration:underline;border-color:transparent}
+    .portfolio-overview .return-links svg {width:1.13rem;height:1.13rem;flex:none}
+    .record-title {
+        display:flex;align-items:center;gap:1.5rem;
+        padding:clamp(1.45rem,3vw,2.35rem) var(--inset);
+        margin-inline:calc(-1 * var(--inset));
+        background:linear-gradient(114deg,var(--tint),#f5f9ff);
+        border-block:1px solid var(--rim);
+    }
+    .record-title .project-symbol {
+        display:grid;place-items:center;flex:none;width:clamp(4.2rem,7vw,5rem);
+        aspect-ratio:1;border-radius:1.3rem;background:var(--tone);color:white;
+        box-shadow:0 5px 0 #fff,0 6px 0 var(--rim);
+    }
+    .record-title .project-symbol .glyph {width:48%;height:48%}
+    .portfolio-overview .record-title .portfolio-eyebrow {display:block;margin:0 0 .42rem;line-height:1.38;color:var(--tone);font-size:.82rem}
+    .portfolio-overview .record-title h1 {margin:0;line-height:1.14;letter-spacing:-.038em;font-size:clamp(1.8rem,3.7vw,2.56rem);text-wrap:balance}
+    .portfolio-overview .project-facts {margin:.85rem 0 0}
+    .project-facts > div {padding:1.23rem .1rem;border-color:#d6e0ec}
+    .project-facts dt {color:#405d7d}
+    .project-facts dd {color:#18375b;font-weight:500}
+    .portfolio-overview .project-facts>div:last-child {border-bottom:0}
+    .portfolio-overview .adjacent {
+        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;
+        border-top:1px solid #c6d6e8;padding-top:1.5rem;margin-top:.95rem;
+    }
+    .adjacent a {
+        min-width:0;padding:.93rem 1.05rem;display:flex;align-items:center;
+        gap:.92rem;background:#f0f5fc;border:1px solid #d0deef;
+        border-radius:.8rem;font-size:1rem;line-height:1.35;color:#1d4886;letter-spacing:-.011em;
+    }
+    .adjacent a:only-child {grid-column:1/-1}
+    .adjacent a[rel=next] {flex-direction:row-reverse;text-align:right}
+    .adjacent a:hover {background:#e1edfd;border-color:#92b6dc}
+    .adjacent small {display:block;margin-bottom:.22rem;color:#506784;letter-spacing:.003em;font-size:.855rem;font-weight:500}
+    .adjacent a span {text-wrap:pretty;overflow-wrap:anywhere}
+    .adjacent a:only-child span {margin-inline-end:auto}
+    .adjacent a[rel=next]:only-child span {text-align:left;margin-inline-start:0;margin-inline-end:auto}
+    .portfolio-overview .showcase {border-top:1px solid #c6d6e8;margin-top:1rem;padding-top:1.65rem;grid-template-columns:minmax(0,.68fr) minmax(0,1.38fr);gap:1.5rem}
+    .portfolio-overview .showcase .lab-shots {min-width:0}
+    .portfolio-overview .invite-box summary {font-size:.95rem;padding-inline:.75rem}
+    .portfolio-overview .showcase .gallery-note {font-size:.9rem}
+    @media(max-width:49rem) {
+        .portfolio-overview .showcase,.portfolio-overview .adjacent {grid-template-columns:minmax(0,1fr)}
+        .portfolio-overview .showcase .showcase-story {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem}
+        .portfolio-overview .showcase .showcase-story .invite-box,
+        .portfolio-overview .showcase .showcase-story h2 {margin:0}
+        .portfolio-overview .showcase-story .invite-box[open] {flex-basis:100%}
+    }
+
+    /* Keep credentials, training and plans visually distinct. */
+    .cert-page .records {margin-top:1.7rem}
+    .cert-page .lab-training {margin:.9rem 0 0}
+    .cert-page .training-body {max-width:72ch}
+    .cert-page .lab-training summary {padding:.96rem 1.1rem}
+    .cert-page .study-plan {margin-top:1.85rem;padding:0;border:0}
+    .cert-page .study-plan h2 {font-size:1.35rem;text-transform:none;color:#193655;margin:0}
+    .cert-page .study-grid {margin-top:.95rem;gap:1rem}
+    .cert-page .study-grid article {padding:1.1rem 1.17rem;border:1px solid #cddcea;background:#f5f9fd}
+    .cert-page .study-grid p.study-label {
+        margin:0 0 .4rem;font-size:.785rem;line-height:1.45;letter-spacing:.079em;
+        display:flex;align-items:center;gap:.52rem;color:#215196;
+    }
+    .cert-page .study-grid p.study-label::before {
+        content:"";width:.625rem;height:.625rem;border-radius:50%;
+        border:2px solid #3066b5;box-sizing:border-box;background:#3066b5;
+    }
+    .cert-page .study-grid article+article p.study-label {color:#455f7e}
+    .cert-page .study-grid article+article p.study-label::before {background:transparent;border-color:#58708c}
+    .cert-page .study-plan h3 {margin:0;line-height:1.36;font-size:1.105rem;color:#1e3a5d;text-transform:none}
+    .cert-page .cert-link {margin:1.25rem 0 0;gap:1rem}
+    .cert-page .cert-link .project-action {width:auto;padding-inline:1.17rem;min-height:46px}
+    .cert-page .cert-link .identity-lab {flex:1 1 16rem}
+    .cert-page .records .q-status {font-size:.79rem}
+    /* Contact uses the same envelope and channels as the conversation panel. */
+    .gv-contact .mast-contact {
+        background:radial-gradient(circle at 86% 95%,#28729b 0%,transparent 41%),
+            linear-gradient(115deg,#112e57,#194881);
+        padding-block:1.25rem;border:0;
+    }
+    .gv-contact .mast-contact::before {background-image:radial-gradient(#abd3fb55 .9px,transparent 1px)}
+    .gv-contact .mast-contact::after {background:#77daca}
+    .gv-contact .mast-contact h1 {color:#fff}
+    .gv-contact .mast-contact .gv-kicker {color:#c5e1fd;font-size:.8rem;line-height:1.54;letter-spacing:.12em;margin:0 0 .45rem}
+    .mast-contact .postmark {width:clamp(8.4rem,21vw,12.2rem)}
+    .gv-contact .gv-intro {margin-top:1.7rem;font-size:1.12rem;line-height:1.55;max-width:48ch}
+    .gv-contact .gv-contact-links {display:flex;gap:.85rem;align-items:stretch;margin-top:1.48rem}
+    .gv-contact .contact-email {gap:.45rem}
+    .gv-contact .contact-email .gv-solid {background:#1b51a5;color:#fff}
+    .gv-contact .contact-email .gv-solid:hover {background:#103f87;color:white}
+    .gv-contact .contact-email .copy-contact {
+        border:1px solid #bfd2e6;border-radius:.65rem;color:#244c79;background:#eff5fd;width:3rem;
+    }
+    .gv-contact .copy-contact svg {width:1.22rem}
+    .gv-contact .contact-email .copy-contact:is(:hover,:focus-visible) {background:#deeafa;color:#164c9f}
+    .gv-contact .gv-ways {
+        display:grid;gap:.8rem;grid-template-columns:repeat(3,minmax(0,1fr));
+        padding-top:1.45rem;margin-top:2rem;border-top:1px solid #cddceb;
+    }
+    .gv-contact .gv-ways h2 {grid-column:1/-1;margin:0 0 .18rem;color:#203d5d;font-size:1.26rem}
+    .gv-contact .gv-ways>div {display:block;padding:0;border:0}
+    .gv-contact .gv-ways a {
+        display:flex;align-items:center;gap:.68rem;min-height:3.75rem;
+        padding:.8rem 1rem;border:1px solid #cfdeee;border-radius:.75rem;
+        background:#f1f6fd;text-decoration:none;color:#153b67;font-size:1rem;transition:background .16s;
+    }
+    .gv-ways a .line-icon {margin-left:auto;width:1rem;height:1rem;color:#41628a}
+    .gv-ways a svg:first-child {color:#20364f;flex:none}
+    .gv-ways div:first-of-type a svg:first-child {color:#125eac}
+    .gv-contact .gv-ways a:is(:hover,:focus-visible) {background:#e2effd;border-color:#83a9d3;color:#154b93}
+    .gv-contact .gv-ways a:hover span {text-decoration:underline}
+    /* Recovery uses root-relative links so it works even for a nested missing path. */
+    body:has(.missing-page) {min-height:100svh;display:grid;place-items:center}
+    body > main.missing-page {width:min(38rem,calc(100% - 2rem));margin:1.5rem auto}
+    .missing-page .route-error {display:block;color:#1b519d;font-weight:700;font-size:1.62rem;line-height:1.4;letter-spacing:.05em}
+    .missing-page p {margin:.9rem 0 1.2rem;line-height:1.53}
+    .missing-page h1 {font-size:clamp(1.9rem,6vw,2.72rem)}
+    .missing-page a {gap:.52rem;padding:.74rem .97rem;line-height:1.3;border-radius:.72rem;margin:.45rem .45rem 0 0;text-decoration:none}
+    .missing-page a:first-of-type {background:#1a51aa;color:white}
+    .missing-page a:last-of-type {background:#e6f0fc;color:#1b4889}
+    .missing-page a:hover {text-decoration:underline}
+    @media(max-width:43rem) {
+        .gv-contact .gv-ways {grid-template-columns:1fr;gap:.55rem}
+        .gv-contact .gv-ways a {min-height:3.3rem}
+        .gv-contact .gv-contact-links {gap:.72rem}
+        .gv-contact .gv-contact-links .contact-email {width:100%}
+        .gv-contact .gv-intro {font-size:1.04rem}
+        .record-title {gap:1.17rem}
+        .section-mast {gap:.7rem}
+        .section-mast .page-emblem {width:6.2rem}
+        .gv-contact .mast-contact .postmark {width:7.2rem}
+    }
+    @media(max-width:35rem) {
+        body > main.page-container:not(.missing-page),.gv-story.gv-contact {
+            width:calc(100% - 1.5rem);--inset:clamp(1rem,4.2vw,1.4rem);--radius:.95rem;margin-top:1rem;
+        }
+        .section-mast {gap:.4rem;padding-block:.79rem}
+        .section-mast h1 {font-size:clamp(1.65rem,7.6vw,2.05rem)}
+        .section-mast .page-emblem {width:clamp(3.85rem,21vw,6rem)}
+        .gv-contact .mast-contact {padding-block:.74rem}
+        .gv-contact .mast-contact .postmark {width:clamp(4rem,22vw,7.5rem)}
+        .gv-contact .mast-contact .gv-kicker {font-size:.74rem;letter-spacing:.06em}
+        .gv-contact .gv-contact-links .gv-solid {padding-inline:.5rem}
+        .work-history .employer {padding-block:1.46rem 1.3rem}
+        .work-history .role-list {margin-left:.55rem;padding-left:1rem}
+        .work-history .career-role::before {left:-1.32rem}
+        .work-history .career-role .role-dates {width:100%;font-size:.9rem;line-height:1.46}
+        .work-history .career-role h3 {font-size:1.045rem}
+        .work-history .employer-head h2 {font-size:1.14rem}
+        .work-history .report-method summary {font-size:.96rem;line-height:1.4}
+        .work-history .report-method .report-copy {padding:.77rem}
+        .work-history .employer-head .work-icon {width:2.46rem;height:2.46rem}
+        .portfolio-projects .catalog-jumps {margin-top:1.1rem}
+        .portfolio-projects .catalog-jumps a {min-height:46px;padding:.63rem .85rem}
+        .portfolio-projects .group-title {gap:.4rem}
+        .portfolio-projects .portfolio-group {margin-top:1.55rem}
+        .portfolio-projects .portfolio-group+.portfolio-group {margin-top:1.68rem;padding-top:1.45rem}
+        .portfolio-projects .group-title h2 {font-size:1.17rem;letter-spacing:-.03em;gap:.5rem}
+        .portfolio-projects .group-count {font-size:.88rem}
+        .record-title {align-items:flex-start;flex-direction:column;gap:1rem}
+        .record-title .project-symbol {width:3rem;border-radius:.8rem;box-shadow:none}
+        .portfolio-overview .record-title h1 {font-size:clamp(1.54rem,6.45vw,1.95rem);line-height:1.18}
+        .portfolio-overview .record-title .portfolio-eyebrow {font-size:.75rem}
+        .project-facts > div {padding:.87rem 0;line-height:1.45}
+        .project-facts dt {font-size:.92rem}
+        .portfolio-overview .adjacent {padding-top:1.1rem;margin-top:.5rem}
+        .adjacent a {font-size:.96rem;padding:.78rem .85rem}
+        .cert-page .records {margin-top:1.12rem}
+        .cert-page .lab-training summary {padding:.86rem .81rem}
+        .cert-page .study-grid {gap:.7rem}
+        .cert-page .study-plan {margin-top:1.5rem}
+        .cert-page .study-grid article {padding:1rem}
+        .cert-page .cert-link .project-action {width:100%}
+    }
+    @media(max-width:23.25rem) {
+        .gv-contact .contact-email .gv-solid {font-size:.91rem;gap:.3rem}
+        .gv-contact .contact-email .gv-solid .gv-icon {display:none}
+        .gv-contact .mast-contact .gv-kicker {max-width:16ch}
+        .mast-certs .page-emblem {width:3.1rem}
+        .portfolio-projects .group-count {padding-left:.78rem}
+    }
+}
+@media print {
+    .section-mast svg, .project-symbol,.return-links,.adjacent,.catalog-jumps,
+    .copy-contact,.scroll-progress,.gv-ways .line-icon {display:none}
+    .employer-head,.career-role header,.group-title {break-after:avoid}
+    .career-role,.project-facts,.study-grid article,.qualification {break-inside:avoid}
+    .records h2,.records .q-status {color:#142d4a!important}
+    .page-container {background:white;border:none;box-shadow:none;margin:0 auto;width:100%}
+}
+
+/* Project descriptions, work history and credentials. */
+.portfolio-overview .record-title + .project-intro {
+    margin:1.25rem 0 0;
+    max-width:67ch;
+    color:#294663;
+    line-height:1.62;
+    font-size:1.08rem;
+    text-wrap:pretty;
+}
+.work-history .career-role .role-team {
+    display:block;margin-top:.23rem;
+    font-size:.945rem;font-weight:600;line-height:1.45;color:#335780;
+}
+.work-history .report-copy p + p {margin-top:.58rem}
+.cert-page .records.badge-row {
+    display:flex;align-items:center;justify-content:center;
+    gap:clamp(1.1rem,5vw,3.65rem);
+    border-radius:1.1rem;
+    background:radial-gradient(ellipse at 91% 120%,#255884 0%,transparent 65%),linear-gradient(115deg,#102b4d,#183e6b);
+    padding:1.32rem clamp(1rem,3vw,2rem);
+}
+.badge-row .qualification,.badge-row .qualification + .qualification {
+    border:0;padding:0;flex-direction:column;justify-content:center;gap:.55rem;
+}
+.records.badge-row .q-badge {
+    width:clamp(7.3rem,14vw,9.7rem);height:auto;
+    padding:.34rem;border-radius:1.1rem;
+}
+.badge-row .credly-profile {
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:46px;gap:.56rem;border:1px solid #a6c9ed;border-radius:.7rem;
+    background:#f9fcff;color:#164885;font-size:1rem;line-height:1.38;
+    font-weight:650;text-decoration:none;box-shadow:0 3px 12px #0b2d4e4d;
+    padding:.65rem 1rem;text-align:center;
+}
+.badge-row .credly-profile svg {flex:none}
+.badge-row .credly-profile:hover {color:#0e3874;background:#dfedff}
+.badge-row .credly-profile:focus-visible {outline:3px solid #fed796;outline-offset:4px}
+.cert-page .lab-training .training-body {max-width:82ch;margin-inline:1.1rem}
+.cert-page .study-plan .study-grid p.study-copy,
+.cert-page .training-body p,.cert-page .cert-link .study-copy {
+    margin:.66rem 0 0;line-height:1.55;color:#344e6c;
+    font-size:1rem;font-weight:400;letter-spacing:normal;
+    text-transform:none;text-wrap:pretty;
+}
+.cert-page .cert-link .study-copy {margin:.22rem 0 0}
+.cert-page .cert-link .identity-lab {flex:1 1 22rem}
+.cert-page .cert-link {gap:1rem 1.9rem}
+@media(max-width:39rem) {
+    .cert-page .records.badge-row {
+        display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+        justify-items:center;align-items:start;
+        padding:1.45rem .9rem;gap:1.15rem .75rem;
+    }
+    .badge-row .qualification {width:100%}
+    .records.badge-row .q-badge {width:min(100%,8.4rem);padding:.27rem;border-radius:.85rem}
+    .badge-row .credly-profile {grid-column:1/-1;padding:.64rem .85rem}
+    .cert-page .cert-link .project-action {width:100%;justify-content:center}
+}

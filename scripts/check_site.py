@@ -45,13 +45,21 @@ IMAGES = (
 )
 LAB_REQUEST = "mailto:gval0209@gmail.com?subject=GAP%20Lab%20invitation%20request"
 RESUME_REQUEST = "mailto:gval0209@gmail.com?subject=Portfolio%20r%C3%A9sum%C3%A9%20request"
+CREDLY = "https://www.credly.com/users/gilbson-val"
+CONTACT = "mailto:gval0209@gmail.com"
+TOPICS = ("Job%20opportunity", "Product%20introduction", "Project%20collaboration")
 EXTERNAL_LINKS = {
     "https://github.com/valg09", "https://github.com/valg09/valg09.github.io",
     "https://medium.com/@gval0209", "https://www.linkedin.com/in/gilbson-val1/",
+    CREDLY,
 }
 
-STYLES = ("style.css", "polish.css")
+STYLES = ("style.css", "polish.css", "pages.css", "portrait.css")
 PUBLIC_FILES = PAGES + STYLES + ("site.js",) + IMAGES
+GALLERY = ("practice", "analytics", "exams", "knowledge", "sync")
+GALLERY_FILES = [f"gap-{view}.jpg" for view in GALLERY]
+GALLERIES = {"index.html", "project-cloud-workshop.html"}
+VERSION = "v3.2"
 
 
 def asset_versions(root):
@@ -112,9 +120,13 @@ class Page(HTMLParser):
         self.skills = 0
         self.skill_controls = 0
         self.skill_links = {}
-        self.screen_controls = set()
-        self.active_screen = []
-        self.visible_screens = []
+        self.screen_controls = []
+        self.screen_labels = []
+        self.selected = []
+        self.enlarge = []
+        self.images = []
+        self.credly_links = 0
+        self.bio_links = 0
         self.employers = set()
         self.card = None
         self.lab_links = 0
@@ -136,7 +148,8 @@ class Page(HTMLParser):
             raise SiteError(f"{self.name}: check the Content Security Policy")
         if self.referrer != "same-origin":
             raise SiteError(f"{self.name}: check the referrer policy")
-        if "style-src" in expected and self.stylesheets != set(STYLES):
+        specific = "portrait.css" if self.name == "index.html" else "pages.css"
+        if "style-src" in expected and self.stylesheets != {"style.css", "polish.css", specific}:
             raise SiteError(f"{self.name}: missing stylesheet")
         if "script-src" in expected and self.scripts != ["site.js"]:
             raise SiteError(f"{self.name}: missing or duplicate site script")
@@ -146,6 +159,10 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
+        if len(attrs) != len(fields):
+            self.fail("duplicate attribute")
+        if set(fields) & {"srcdoc", "srcset", "ping", "formaction"}:
+            self.fail("unexpected resource or submission attribute")
         identifier = fields.get("id")
         if identifier:
             if identifier in self.ids:
@@ -161,6 +178,8 @@ class Page(HTMLParser):
             self.fail("inline script")
         if tag == "meta":
             directive = fields.get("http-equiv", "").lower()
+            if fields.get("name") == "robots" and self.name not in REDIRECTS and self.name != "404.html":
+                self.fail("review robots directive on public page")
             if fields.get("name") == "referrer":
                 self.referrer = fields.get("content")
             if directive == "refresh":
@@ -176,9 +195,9 @@ class Page(HTMLParser):
         if tag == "h1":
             self.headings += 1
         classes = fields.get("class", "").split()
-        if tag == "div" and "skill-card" in classes:
+        if tag == "details" and "skill-row" in classes:
             self.skills += 1
-        if tag == "summary" and "tile-toggle" in classes and (identifier or "").startswith("skill-"):
+        if tag == "summary" and (identifier or "").startswith("skill-"):
             self.skill_controls += 1
         if tag == "a" and (self.summary_id or "").startswith("skill-"):
             self.skill_links[self.summary_id] = fields.get("href")
@@ -187,12 +206,19 @@ class Page(HTMLParser):
         if self.name == "index.html":
             if {"work-panel", "work-jump", "employer", "career-role"} & set(classes):
                 self.fail("work history belongs on the experience page")
-            if tag == "figure" and (identifier or "").startswith("screen-") and "hidden" not in fields:
-                self.visible_screens.append(identifier)
-            if tag == "button" and (fields.get("aria-controls") or "").startswith("screen-"):
-                self.screen_controls.add(fields["aria-controls"])
-                if fields.get("aria-pressed") == "true":
-                    self.active_screen.append(fields["aria-controls"])
+        if tag == "input":
+            if fields.get("type") != "radio" or fields.get("name") not in {"topic", "workshop-screen"}:
+                self.fail("unexpected input on a static site")
+            if fields["name"] == "workshop-screen":
+                value = fields.get("value")
+                if (self.name not in GALLERIES or "view-switch" not in classes or
+                        identifier != f"workshop-{value}" or fields.get("aria-describedby") != f"{identifier}-note"):
+                    self.fail("invalid screenshot controls")
+                self.screen_controls.append(value)
+                if "checked" in fields:
+                    self.selected.append(value)
+        if tag == "label" and fields.get("for", "").startswith("workshop-"):
+            self.screen_labels.append(fields["for"])
         if tag == "article" and "project-card" in classes:
             self.cards += 1
             self.slate_cards += "project-card--slate" in classes
@@ -244,6 +270,8 @@ class Page(HTMLParser):
                 self.scripts.append(asset)
             if tag == "img" and not fields.get("alt"):
                 self.fail("missing portrait description or image alternative")
+            if tag == "img" and asset in GALLERY_FILES:
+                self.images.append(asset)
 
     def handle_endtag(self, tag):
         if tag == "details":
@@ -261,16 +289,20 @@ class Page(HTMLParser):
             if not {"noopener", "noreferrer"} <= set(fields.get("rel", "").split()):
                 self.fail(f"missing protection for a new tab: {href}")
         if href in EXTERNAL_LINKS:
+            self.credly_links += href == CREDLY
             return
-        if href.startswith(LAB_REQUEST + "&body="):
+        if href.startswith(LAB_REQUEST + "&body=") and href.count("&") == 1:
             self.lab_links += 1
             return
-        if href.startswith(RESUME_REQUEST + "&body="):
+        if href.startswith(RESUME_REQUEST + "&body=") and href.count("&") == 1:
             self.requests += 1
             return
-        if href == "mailto:gval0209@gmail.com":
+        if href == CONTACT or href in {CONTACT + "?subject=" + topic for topic in TOPICS}:
             return
-        if url.scheme or url.netloc or href.strip() in {"", "#"}:
+        if self.name in GALLERIES and href in GALLERY_FILES and "enlarge" in fields.get("class", "").split():
+            self.enlarge.append(href)
+            return
+        if url.scheme or url.netloc or url.query or href.strip() in {"", "#"} or href.startswith("//"):
             self.fail(f"invalid destination: {href!r}")
         if self.name == "404.html" and not href.startswith("/"):
             self.fail("error page links must be root-relative")
@@ -278,7 +310,8 @@ class Page(HTMLParser):
         self.links.append(dest)
         if dest[0] in REDIRECTS:
             self.fail("use a current page instead of a retired link")
-        if "data-project-entry" in fields:
+        if "data-project-entry" in fields or "data-bio-project" in fields:
+            self.bio_links += "data-bio-project" in fields
             self.entries.append((dest, self.summary_id or identifier))
         if "data-project-return" in fields:
             marker = "via-" + fields["data-project-return"]
@@ -287,11 +320,29 @@ class Page(HTMLParser):
             self.returns[marker] = dest
 
 
+def check_gallery(page):
+    if (page.screen_controls != list(GALLERY) or
+            page.screen_labels != [f"workshop-{view}" for view in GALLERY] or "lab-zoom" not in page.ids):
+        raise SiteError(f"{page.name}: check screenshot controls and labels")
+    if len(page.selected) != 1 or page.images != GALLERY_FILES + [f"gap-{page.selected[0]}.jpg"]:
+        raise SiteError(f"{page.name}: selected screenshot must match the visible figure and zoom image")
+    if page.enlarge != GALLERY_FILES:
+        raise SiteError(f"{page.name}: check screenshot enlargement links")
+
+
 def check_site(root):
     for name in PUBLIC_FILES:
         file = root / name
         if file.is_symlink() or not file.is_file() or not file.stat().st_size:
             raise SiteError(f"Missing, empty or linked file: {name}")
+        if name not in IMAGES:
+            source = file.read_text(encoding="utf-8")
+            if re.search(r"homepage-review|review-data\.js|review-preview|private feedback|"
+                         r"chatgpt\.site|BEGIN [A-Z ]*PRIVATE KEY|(?:AKIA|ASIA)[A-Z0-9]{16}|"
+                         r"gh[pousr]_[a-zA-Z0-9]{36}|github_pat_[a-zA-Z0-9_]{22,}", source, re.I):
+                raise SiteError(f"{name}: private material or possible credential")
+            if name in STYLES and re.search(r"@import\b|url\s*\(", source, re.I):
+                raise SiteError(f"{name}: unexpected CSS resource")
     versions = asset_versions(root)
     pages = {name: Page(root / name, versions) for name in PAGES}
     for name in PAGES:
@@ -302,8 +353,12 @@ def check_site(root):
                      r"via-writing|via-story|review-only|overview-lead|overview-note|site-story-section|"
                      r"request-dialog|chatgpt\.site|blog\.html|reading-pair|coming up|>Writing<", source, re.I):
             raise SiteError(f"{name}: review or retired content")
+        if source.count(f"</span> {VERSION}</span>") != 1:
+            raise SiteError(f"{name}: expected release version {VERSION}")
         if pages[name].footers != 1 or pages[name].requests != (2 if name in {"index.html", "contact.html"} else 1):
             raise SiteError(f"{name}: check shared footer and email request links")
+        if pages[name].credly_links != int(name == "certs.html"):
+            raise SiteError(f"{name}: keep one Credly profile link on Certifications")
         menu = re.search(r"<nav\b[^>]*>(.*?)</nav>", source, re.S)
         link = (r'<span\b[^>]*aria-current="page"[^>]*>Certifications</span>'
                 if name == "certs.html" else r'<a\b[^>]*href="certs.html"[^>]*>Certifications</a>')
@@ -316,16 +371,18 @@ def check_site(root):
     if destinations != {name for name in PAGES if name.startswith("project-")}:
         raise SiteError("Expected a distinct overview for each project")
     home = pages["index.html"]
-    if (home.cards, home.slate_cards, len(home.entries)) != (5, 0, 5):
-        raise SiteError("Expected five featured project cards with overviews")
+    if (home.cards, home.slate_cards, len(home.entries), home.bio_links) != (4, 1, 6, 1):
+        raise SiteError("Expected four project cards, one featured gallery and one About link")
     if (home.skills, home.skill_controls, len(home.skill_links)) != (5, 5, 5):
         raise SiteError("Expected five interactive skills with examples")
     for target in home.skill_links.values():
         if not target or not target.startswith(("experience.html#", "certs.html#")):
             raise SiteError("Each skill must link to a role or training example")
-    for name in ("certs.html", "project-cloud-workshop.html"):
-        if pages[name].lab_links != 1:
-            raise SiteError(f"{name}: expected one GAP Lab invitation link")
+    if (("project-cloud-workshop.html", "via-certs"), "open-cloud-workshop") not in pages["certs.html"].entries:
+        raise SiteError("Certifications must link to the GAP Lab overview")
+    for name, page in pages.items():
+        if page.lab_links != int(name == "project-cloud-workshop.html"):
+            raise SiteError(f"{name}: check GAP Lab invitation link")
     entries = [dest for page in pages.values() for dest, _ in page.entries]
     return_points = {(name, marker) for name, page in pages.items() for marker in page.returns}
     if set(entries) != return_points or len(entries) != len(return_points):
@@ -350,10 +407,8 @@ def check_site(root):
         raise SiteError("Missing or unexpected employer on Experience")
     if ("experience.html", "") not in home.links:
         raise SiteError("Experience must remain accessible from Home")
-    if home.screen_controls != {"screen-progress", "screen-practice", "screen-reference"}:
-        raise SiteError("Check the three screenshot controls")
-    if len(home.active_screen) != 1 or home.visible_screens != home.active_screen:
-        raise SiteError("Selected screenshot must match the visible figure")
+    for name in GALLERIES:
+        check_gallery(pages[name])
     reached = {"index.html"}
     pending = ["index.html"]
     while pending:

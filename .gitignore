@@ -5,3 +5,12 @@ __pycache__/
 .env.*
 *.pem
 *.key
+
+# Local previews, private editing tools and export archives
+/homepage-review.*
+/review-data.js
+/review-preview.css
+/review.html
+/*.zip
+/*.docx
+/*.pdf

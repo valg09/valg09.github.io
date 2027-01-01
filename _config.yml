@@ -1,6 +1,7 @@
 # Keep repository-only files out of branch-based GitHub Pages builds.
 exclude:
   - README.md
+  - CHANGELOG.md
   - scripts
   - tests
   - dist
