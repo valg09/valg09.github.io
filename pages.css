@@ -178,7 +178,12 @@
     .portfolio-overview .showcase {border-top:1px solid #c6d6e8;margin-top:1rem;padding-top:1.65rem;grid-template-columns:minmax(0,.68fr) minmax(0,1.38fr);gap:1.5rem}
     .portfolio-overview .showcase .lab-shots {min-width:0}
     .portfolio-overview .invite-box summary {font-size:.95rem;padding-inline:.75rem}
-    .portfolio-overview .showcase .gallery-note {font-size:.9rem}
+    .portfolio-overview .showcase.gap-showcase {grid-template-columns:minmax(0,1fr);gap:1rem}
+    .gap-showcase .showcase-story {
+        display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;
+    }
+    .portfolio-overview .gap-showcase :is(.invite-box, h2) {margin:0}
+    .gap-showcase .invite-box[open] {flex-basis:100%}
     @media(max-width:49rem) {
         .portfolio-overview .showcase,.portfolio-overview .adjacent {grid-template-columns:minmax(0,1fr)}
         .portfolio-overview .showcase .showcase-story {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem}
@@ -189,9 +194,15 @@
 
     /* Keep credentials, training and plans visually distinct. */
     .cert-page .records {margin-top:1.7rem}
-    .cert-page .lab-training {margin:.9rem 0 0}
-    .cert-page .training-body {max-width:72ch}
-    .cert-page .lab-training summary {padding:.96rem 1.1rem}
+    .cert-page .lab-training {
+        margin:.9rem 0 0;padding:clamp(1rem,2.35vw,1.5rem);
+        color:#344e6c;background:#f4f7fb;
+        border:1px solid #c9d8e9;border-radius:.85rem;
+    }
+    .cert-page .lab-training h2 {
+        margin:0;padding:0;border:0;line-height:1.35;
+        color:#193655;font-size:1.18rem;letter-spacing:normal;text-transform:none;
+    }
     .cert-page .study-plan {margin-top:1.85rem;padding:0;border:0}
     .cert-page .study-plan h2 {font-size:1.35rem;text-transform:none;color:#193655;margin:0}
     .cert-page .study-grid {margin-top:.95rem;gap:1rem}
@@ -258,7 +269,6 @@
         .portfolio-overview .adjacent {padding-top:1.1rem;margin-top:.5rem}
         .adjacent a {font-size:.96rem;padding:.78rem .85rem}
         .cert-page .records {margin-top:1.12rem}
-        .cert-page .lab-training summary {padding:.86rem .81rem}
         .cert-page .study-grid {gap:.7rem}
         .cert-page .study-plan {margin-top:1.5rem}
         .cert-page .study-grid article {padding:1rem}
@@ -316,9 +326,8 @@
 .badge-row .credly-profile svg {flex:none}
 .badge-row .credly-profile:hover {color:#0e3874;background:#dfedff}
 .badge-row .credly-profile:focus-visible {outline:3px solid #fed796;outline-offset:4px}
-.cert-page .lab-training .training-body {max-width:82ch;margin-inline:1.1rem}
 .cert-page .study-plan .study-grid p.study-copy,
-.cert-page .training-body p,.cert-page .cert-link .study-copy {
+.cert-page .lab-training p,.cert-page .cert-link .study-copy {
     margin:.66rem 0 0;line-height:1.55;color:#344e6c;
     font-size:1rem;font-weight:400;letter-spacing:normal;
     text-transform:none;text-wrap:pretty;

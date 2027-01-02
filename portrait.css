@@ -50,8 +50,8 @@
 }
 .hero-layout .social-row {grid-column:1/-1;justify-content:center;margin:.8rem auto 0;width:100%}
 @media(min-width:52.01rem) {
-    .hero-layout,.explore-band,.home-projects {max-width:80rem;width:100%}
-    .explore-band,.home-projects {width:92%}
+    .hero-layout,.explore-band,.home-projects,.home-lab {max-width:80rem;width:100%}
+    .explore-band,.home-projects,.home-lab {width:92%}
     .hero-layout,.explore-band {
         grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);
         gap:clamp(1.7rem,3.7vw,3.3rem);

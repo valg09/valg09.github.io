@@ -1,5 +1,11 @@
 # Portfolio release history
 
+## v3.4 · January 2, 2027
+
+- GAP Lab now has its own section below the featured projects. All seven screenshots are available on Home and on The Cloud Skills Workshop page, with matching captions and keyboard controls.
+- The AWS re/Start labs at Per Scholas are always visible in a plain text panel on Certifications. The AWS skill still links directly to the panel.
+- Updated the wording across Home, Experience, Certifications and the 15 project pages. The release checks now guard against missing screenshots, inconsistent captions and hidden training text.
+
 ## v3.3 · January 1, 2027
 
 - Opening a project closes the previous card, even across categories. Each card shows its purpose and tools on the back.

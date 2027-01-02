@@ -152,8 +152,20 @@
         const images = Array.from(gallery.querySelectorAll('.screen img'));
         const active = zoom.querySelector('img');
         const title = zoom.querySelector('strong');
+        const description = zoom.querySelector('#zoom-note');
         const switches = zoom.querySelector('.zoom-controls');
         const names = original.map(choice => choice.labels[0].textContent);
+        // The labels and radio buttons also work on their own, without thumbnails.
+        const isGapLab = gallery.classList.contains('gap-shots');
+        if (isGapLab) {
+            original.forEach((choice, i) => {
+                const thumbnail = images[i].cloneNode(false);
+                thumbnail.alt = '';
+                thumbnail.className = 'gallery-thumb';
+                thumbnail.setAttribute('aria-hidden', 'true');
+                choice.labels[0].prepend(thumbnail);
+            });
+        }
         const controls = names.map((name, i) => {
             const button = document.createElement('button');
             button.type = 'button';
@@ -169,7 +181,8 @@
             original[i].checked = true;
             active.src = images[i].src;
             active.alt = images[i].alt;
-            title.textContent = document.getElementById(original[i].getAttribute('aria-describedby')).textContent;
+            title.textContent = (isGapLab ? 'GAP Lab' : 'Shortlist Studio') + ' · ' + names[i];
+            description.textContent = document.getElementById(original[i].getAttribute('aria-describedby')).textContent;
             controls.forEach((control, n) => control.setAttribute('aria-pressed', String(n === i)));
         }
         openers.forEach((opener, i) => {
@@ -245,10 +258,6 @@
         if (['#ai-review', '#reporting'].includes(location.hash)) {
             const example = document.getElementById(location.hash.slice(1))?.querySelector('details.report-method');
             if (example) example.open = true;
-        }
-        if (location.hash === '#aws-labs') {
-            const training = document.querySelector('details#aws-labs');
-            if (training) training.open = true;
         }
     }
 
