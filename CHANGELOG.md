@@ -1,5 +1,13 @@
 # Portfolio release history
 
+## v3.3 · January 1, 2027
+
+- Opening a project closes the previous card, even across categories. Each card shows its purpose and tools on the back.
+- Home previews three GAP Lab views. The project page covers six views from version 9.4.4. Shortlist Studio has its own two-image gallery of the local request prototype. All screenshots use sample data.
+- Contact goes directly to the homepage email panel. Old contact links still work, and the email address stays visible when clipboard access is unavailable.
+- Skills link to relevant examples. Work history, training and project pages describe the technologies in context.
+- Release checks cover card grouping, captions, image versions, contact routes and email subjects.
+
 ## v3.2 · January 1, 2027
 
 - The homepage now connects five expandable skills to examples from work and training. The project links lead to cloud infrastructure, software and data, and home automation.

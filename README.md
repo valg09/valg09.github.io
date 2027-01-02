@@ -16,7 +16,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/check_site.py
 ```
 
-After changing CSS or JavaScript, run `python3 scripts/check_site.py --refresh-assets` and commit the updated HTML. The check compares the version on every local stylesheet and script URL with its file contents.
+After changing CSS, JavaScript or a gallery image, run `python3 scripts/check_site.py --refresh-assets` and commit the updated HTML. The check compares the version on each local stylesheet, script and screenshot URL with its file contents.
 
 ## Inspect the release
 
@@ -27,7 +27,7 @@ python3 scripts/check_site.py --output dist
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [localhost](http://127.0.0.1:8000/). Check the menu on a narrow screen, the project disclosures with Enter and Escape, the GAP Lab gallery on Home and its project page and the privacy dialog. Open a featured project, return to its card and repeat from Projects. The same record should return to the correct starting point.
+Open [localhost](http://127.0.0.1:8000/). Check the mobile menu and follow Contact to the homepage panel. Confirm the address stays visible without clipboard access. Switch between project cards with Enter, including across categories, then press Escape. Only one project should stay open at a time. Check the captions, arrow keys and zoom controls on Home, The Cloud Skills Workshop and Shortlist Studio. Use sample data for every screenshot. Open a featured project, return to its card and repeat from Projects. The same record should return to the correct starting point.
 
 ## Publishing
 

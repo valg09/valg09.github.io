@@ -57,7 +57,7 @@ class PortfolioChecks(unittest.TestCase):
             check_site(self.root)
 
     def test_every_screen_has_a_control(self):
-        self.change("index.html", 'for="workshop-sync"', 'for="workshop-practice"')
+        self.change("index.html", 'for="workshop-exams"', 'for="workshop-practice"')
         with self.assertRaisesRegex(SiteError, "screenshot controls"):
             check_site(self.root)
 
@@ -72,8 +72,62 @@ class PortfolioChecks(unittest.TestCase):
             check_site(self.root)
 
     def test_enlarge_opens_the_selected_image(self):
-        self.change("index.html", 'href="gap-practice.jpg"', 'href="gap-exams.jpg"')
+        self.change("index.html", 'href="gap-practice.jpg?v=', 'href="gap-exams.jpg?v=')
         with self.assertRaisesRegex(SiteError, "enlargement links"):
+            check_site(self.root)
+
+    def test_cards_share_one_group_on_each_page(self):
+        for page in ("index.html", "projects.html"):
+            with self.subTest(page=page):
+                self.change(page, 'name="portfolio-project"', 'name="per-row"')
+                with self.assertRaisesRegex(SiteError, "disclosure group"):
+                    check_site(self.root)
+                shutil.copyfile(ROOT / page, self.root / page)
+
+    def test_only_gap_lab_images_on_home(self):
+        self.change("index.html", "gap-analytics.jpg", "shortlist-inbox.jpg")
+        refresh_assets(self.root)
+        with self.assertRaisesRegex(SiteError, "unexpected project screenshot"):
+            check_site(self.root)
+
+    def test_shortlist_has_two_distinct_slides(self):
+        self.change("project-shortlist.html", 'for="shortlist-position"', 'for="shortlist-inbox"')
+        with self.assertRaisesRegex(SiteError, "screenshot controls"):
+            check_site(self.root)
+
+    def test_empty_screenshot_captions_fail(self):
+        file = self.root / "project-shortlist.html"
+        line = next(line for line in file.read_text().splitlines() if 'id="shortlist-position-note"' in line)
+        self.change(file.name, line, line.split(">")[0] + "> </p>")
+        with self.assertRaisesRegex(SiteError, "needs a caption"):
+            check_site(self.root)
+
+    def test_image_changes_need_fresh_urls(self):
+        with (self.root / "gap-review.jpg").open("ab") as handle:
+            handle.write(b"changed")
+        with self.assertRaisesRegex(SiteError, "stale asset version"):
+            check_site(self.root)
+        refresh_assets(self.root)
+        check_site(self.root)
+
+    def test_old_contact_bookmarks_and_fallback(self):
+        self.change("contact.html", 'href="index.html#contact"', 'href="index.html"')
+        with self.assertRaisesRegex(SiteError, "fallback link"):
+            check_site(self.root)
+
+    def test_every_menu_links_to_contact(self):
+        self.change("project-ubuntu.html", 'href="index.html#contact"', 'href="index.html"')
+        with self.assertRaisesRegex(SiteError, "Contact must go"):
+            check_site(self.root)
+
+    def test_email_available_without_clipboard(self):
+        self.change("index.html", 'class="email-fallback"', 'class="email-fallback" hidden')
+        with self.assertRaisesRegex(SiteError, "visible address"):
+            check_site(self.root)
+
+    def test_each_topic_has_the_right_email_subject(self):
+        self.change("index.html", "Job%20opportunity", "Project%20collaboration")
+        with self.assertRaisesRegex(SiteError, "email subjects"):
             check_site(self.root)
 
     def test_bio_has_a_working_return_path(self):
@@ -106,7 +160,7 @@ class PortfolioChecks(unittest.TestCase):
             check_site(self.root)
 
     def test_missing_fragment_blocks_release(self):
-        self.change("index.html", "experience.html#magnet", "experience.html#missing")
+        self.change("index.html", "experience.html#tcnj", "experience.html#missing")
         output = self.root / "release"
         with self.assertRaisesRegex(SiteError, "broken link"):
             stage(self.root, output)
@@ -205,12 +259,12 @@ class PortfolioChecks(unittest.TestCase):
             check_site(self.root)
 
     def test_public_pages_do_not_inherit_staging_robots(self):
-        self.change("contact.html", "</head>", '<meta name="robots" content="noindex"></head>')
+        self.change("experience.html", "</head>", '<meta name="robots" content="noindex"></head>')
         with self.assertRaisesRegex(SiteError, "robots"):
             check_site(self.root)
 
     def test_reject_mixed_release_versions(self):
-        self.change("contact.html", f" {VERSION}</span>", " v0.0</span>")
+        self.change("experience.html", f" {VERSION}</span>", " v0.0</span>")
         with self.assertRaisesRegex(SiteError, "release version"):
             check_site(self.root)
 
@@ -249,7 +303,7 @@ class PortfolioChecks(unittest.TestCase):
             self.assertIn(text, entry)
 
     def test_unapproved_external_destination(self):
-        self.change("contact.html", "https://github.com/valg09", "https://example.org/")
+        self.change("experience.html", "https://github.com/valg09", "https://example.org/")
         with self.assertRaisesRegex(SiteError, "invalid destination"):
             check_site(self.root)
 
@@ -259,7 +313,7 @@ class PortfolioChecks(unittest.TestCase):
             check_site(self.root)
 
     def test_no_demo_form(self):
-        self.change("contact.html", "</main>", "<form></form></main>")
+        self.change("experience.html", "</main>", "<form></form></main>")
         with self.assertRaisesRegex(SiteError, "form"):
             check_site(self.root)
 
@@ -269,7 +323,7 @@ class PortfolioChecks(unittest.TestCase):
             check_site(self.root)
 
     def test_primary_pages_link_to_certifications(self):
-        for name in ("index.html", "projects.html", "experience.html", "contact.html"):
+        for name in ("index.html", "projects.html", "experience.html", "project-shortlist.html"):
             with self.subTest(name=name):
                 nav = (self.root / name).read_text(encoding="utf-8").split("</nav>")[0]
                 self.assertIn('href="certs.html"', nav)

@@ -57,6 +57,20 @@
         window.scrollTo({top: 0, behavior: reduce.matches ? 'instant' : 'smooth'});
     });
 
+    // Named disclosures are exclusive. Older browsers need the same rule for
+    // clicks, keyboard input and cards opened when returning from a project.
+    if (!('name' in document.createElement('details'))) {
+        const projectTiles = document.querySelectorAll('details.tile-disclosure');
+        for (const tile of projectTiles) {
+            tile.addEventListener('toggle', () => {
+                if (!tile.open) return;
+                for (const other of projectTiles) {
+                    if (other !== tile && other.open) other.open = false;
+                }
+            });
+        }
+    }
+
     // Native details/summary handles keyboard and no-script use. Animate height only.
     for (const row of document.querySelectorAll('details.skill-row')) {
         const summary = row.querySelector('summary');
@@ -97,15 +111,13 @@
 
     // Use the same address for the draft, clipboard and manual fallback.
     const copy = document.querySelector('.copy-contact');
-    const contact = document.querySelector('.gv-contact-links .gv-solid, .topic-email');
+    const contact = document.querySelector('#contact .email-fallback');
     if (contact && copy && navigator.clipboard?.writeText) {
-        const fallback = document.querySelector('.email-fallback');
         const address = decodeURIComponent(new URL(contact.href).pathname);
         const text = copy.querySelector('span');
         const original = text.textContent;
         let restore;
         copy.hidden = false;
-        if (fallback) fallback.hidden = true;
         copy.addEventListener('click', async () => {
             clearTimeout(restore);
             try {
@@ -120,11 +132,9 @@
             } catch {
                 copy.hidden = true;
                 // Provide a selectable fallback instead of a false success state.
-                const target = fallback || contact;
-                target.hidden = false;
-                target.focus({preventScroll:true});
+                contact.focus({preventScroll:true});
                 const range = document.createRange();
-                range.selectNodeContents(target);
+                range.selectNodeContents(contact);
                 const selection = window.getSelection();
                 if (selection) {
                     selection.removeAllRanges();
