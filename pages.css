@@ -3,7 +3,7 @@
     body:has(.section-mast,.portfolio-overview,.missing-page) {
         background:radial-gradient(ellipse 84% 26rem at 76% 0,#d4e6f8 0%,transparent 88%),#e5ebf2;
     }
-    body > main:is(.page-container,.gv-main), .gv-story.gv-contact {
+    body > main:is(.page-container,.gv-main) {
         --inset:clamp(1.3rem,3.4vw,2.55rem);
         --radius:1.1rem;
         padding:var(--inset);
@@ -17,8 +17,6 @@
     body > main:is(.work-history,.portfolio-projects) {width:min(68rem,calc(100% - 2rem))}
     body > main.cert-page {width:min(62rem,calc(100% - 2rem))}
     body > main.portfolio-overview {width:min(57rem,calc(100% - 2rem))}
-    body > main:has(.gv-contact) {flex-grow:0;margin-bottom:auto}
-    .gv-story.gv-contact {width:min(51rem,calc(100% - 2rem));max-width:none;margin-bottom:0}
     .section-mast {
         display:flex; align-items:center; justify-content:space-between; gap:1rem;
         margin:calc(-1 * var(--inset)) calc(-1 * var(--inset)) 0;
@@ -213,43 +211,6 @@
     .cert-page .cert-link .project-action {width:auto;padding-inline:1.17rem;min-height:46px}
     .cert-page .cert-link .identity-lab {flex:1 1 16rem}
     .cert-page .records .q-status {font-size:.79rem}
-    /* Contact uses the same envelope and channels as the conversation panel. */
-    .gv-contact .mast-contact {
-        background:radial-gradient(circle at 86% 95%,#28729b 0%,transparent 41%),
-            linear-gradient(115deg,#112e57,#194881);
-        padding-block:1.25rem;border:0;
-    }
-    .gv-contact .mast-contact::before {background-image:radial-gradient(#abd3fb55 .9px,transparent 1px)}
-    .gv-contact .mast-contact::after {background:#77daca}
-    .gv-contact .mast-contact h1 {color:#fff}
-    .gv-contact .mast-contact .gv-kicker {color:#c5e1fd;font-size:.8rem;line-height:1.54;letter-spacing:.12em;margin:0 0 .45rem}
-    .mast-contact .postmark {width:clamp(8.4rem,21vw,12.2rem)}
-    .gv-contact .gv-intro {margin-top:1.7rem;font-size:1.12rem;line-height:1.55;max-width:48ch}
-    .gv-contact .gv-contact-links {display:flex;gap:.85rem;align-items:stretch;margin-top:1.48rem}
-    .gv-contact .contact-email {gap:.45rem}
-    .gv-contact .contact-email .gv-solid {background:#1b51a5;color:#fff}
-    .gv-contact .contact-email .gv-solid:hover {background:#103f87;color:white}
-    .gv-contact .contact-email .copy-contact {
-        border:1px solid #bfd2e6;border-radius:.65rem;color:#244c79;background:#eff5fd;width:3rem;
-    }
-    .gv-contact .copy-contact svg {width:1.22rem}
-    .gv-contact .contact-email .copy-contact:is(:hover,:focus-visible) {background:#deeafa;color:#164c9f}
-    .gv-contact .gv-ways {
-        display:grid;gap:.8rem;grid-template-columns:repeat(3,minmax(0,1fr));
-        padding-top:1.45rem;margin-top:2rem;border-top:1px solid #cddceb;
-    }
-    .gv-contact .gv-ways h2 {grid-column:1/-1;margin:0 0 .18rem;color:#203d5d;font-size:1.26rem}
-    .gv-contact .gv-ways>div {display:block;padding:0;border:0}
-    .gv-contact .gv-ways a {
-        display:flex;align-items:center;gap:.68rem;min-height:3.75rem;
-        padding:.8rem 1rem;border:1px solid #cfdeee;border-radius:.75rem;
-        background:#f1f6fd;text-decoration:none;color:#153b67;font-size:1rem;transition:background .16s;
-    }
-    .gv-ways a .line-icon {margin-left:auto;width:1rem;height:1rem;color:#41628a}
-    .gv-ways a svg:first-child {color:#20364f;flex:none}
-    .gv-ways div:first-of-type a svg:first-child {color:#125eac}
-    .gv-contact .gv-ways a:is(:hover,:focus-visible) {background:#e2effd;border-color:#83a9d3;color:#154b93}
-    .gv-contact .gv-ways a:hover span {text-decoration:underline}
     /* Recovery uses root-relative links so it works even for a nested missing path. */
     body:has(.missing-page) {min-height:100svh;display:grid;place-items:center}
     body > main.missing-page {width:min(38rem,calc(100% - 2rem));margin:1.5rem auto}
@@ -261,27 +222,17 @@
     .missing-page a:last-of-type {background:#e6f0fc;color:#1b4889}
     .missing-page a:hover {text-decoration:underline}
     @media(max-width:43rem) {
-        .gv-contact .gv-ways {grid-template-columns:1fr;gap:.55rem}
-        .gv-contact .gv-ways a {min-height:3.3rem}
-        .gv-contact .gv-contact-links {gap:.72rem}
-        .gv-contact .gv-contact-links .contact-email {width:100%}
-        .gv-contact .gv-intro {font-size:1.04rem}
         .record-title {gap:1.17rem}
         .section-mast {gap:.7rem}
         .section-mast .page-emblem {width:6.2rem}
-        .gv-contact .mast-contact .postmark {width:7.2rem}
     }
     @media(max-width:35rem) {
-        body > main.page-container:not(.missing-page),.gv-story.gv-contact {
+        body > main.page-container:not(.missing-page) {
             width:calc(100% - 1.5rem);--inset:clamp(1rem,4.2vw,1.4rem);--radius:.95rem;margin-top:1rem;
         }
         .section-mast {gap:.4rem;padding-block:.79rem}
         .section-mast h1 {font-size:clamp(1.65rem,7.6vw,2.05rem)}
         .section-mast .page-emblem {width:clamp(3.85rem,21vw,6rem)}
-        .gv-contact .mast-contact {padding-block:.74rem}
-        .gv-contact .mast-contact .postmark {width:clamp(4rem,22vw,7.5rem)}
-        .gv-contact .mast-contact .gv-kicker {font-size:.74rem;letter-spacing:.06em}
-        .gv-contact .gv-contact-links .gv-solid {padding-inline:.5rem}
         .work-history .employer {padding-block:1.46rem 1.3rem}
         .work-history .role-list {margin-left:.55rem;padding-left:1rem}
         .work-history .career-role::before {left:-1.32rem}
@@ -314,16 +265,13 @@
         .cert-page .cert-link .project-action {width:100%}
     }
     @media(max-width:23.25rem) {
-        .gv-contact .contact-email .gv-solid {font-size:.91rem;gap:.3rem}
-        .gv-contact .contact-email .gv-solid .gv-icon {display:none}
-        .gv-contact .mast-contact .gv-kicker {max-width:16ch}
         .mast-certs .page-emblem {width:3.1rem}
         .portfolio-projects .group-count {padding-left:.78rem}
     }
 }
 @media print {
     .section-mast svg, .project-symbol,.return-links,.adjacent,.catalog-jumps,
-    .copy-contact,.scroll-progress,.gv-ways .line-icon {display:none}
+    .copy-contact,.scroll-progress {display:none}
     .employer-head,.career-role header,.group-title {break-after:avoid}
     .career-role,.project-facts,.study-grid article,.qualification {break-inside:avoid}
     .records h2,.records .q-status {color:#142d4a!important}

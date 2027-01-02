@@ -681,7 +681,7 @@ footer > p { max-width: 65rem; margin-inline: auto; font-size: .92rem; }
 @container identity (max-width: 26rem) {
     .hero-layout .social-row {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0,1fr));
+        grid-template-columns: repeat(2, minmax(0,1fr));
         gap: 0;
         position: relative;
     }
@@ -1190,14 +1190,14 @@ footer.gv-foot :is(button,a):focus-visible{outline:3px solid #ffbf82;outline-off
   footer.gv-foot[data-footer=signature] .gv-connect{grid-template-columns:1fr 1.78fr;gap:.38rem}
   footer.gv-foot[data-footer=signature] .gv-connect a{padding-inline:.3rem;gap:.28rem;font-size:.875rem}
   footer.gv-foot[data-footer=signature] .gv-connect .gv-icon{display:inline-block;width:1rem;height:1rem}
-  footer.gv-foot[data-footer=signature] .gv-quick {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .6rem}
+  footer.gv-foot[data-footer=signature] .gv-quick {display:flex;flex-wrap:wrap;justify-content:center;gap:0 .8rem}
   footer.gv-foot[data-footer=signature] .gv-quick :is(a,.active){justify-content:center}
 }
 @container footer (max-width:19.9rem) {
   footer.gv-foot[data-footer=signature] .gv-wrap{grid-template-columns:100%;grid-template-areas:"word" "social" "connect" "quick" "fine" "up"}
   footer.gv-foot[data-footer=signature] :is(.gv-word,.gv-social,.gv-fine,.gv-up){justify-self:center;justify-content:center}
   footer.gv-foot[data-footer=signature] .gv-connect,
-  footer.gv-foot[data-footer=signature] .gv-quick{grid-template-columns:1fr}
+  footer.gv-foot[data-footer=signature] .gv-quick{flex-direction:column}
   footer.gv-foot[data-footer=signature] .gv-version{justify-content:center}
   footer.gv-foot .gv-quick a,footer.gv-foot .gv-quick .active{white-space:normal;overflow-wrap:anywhere}
 }
@@ -1535,19 +1535,6 @@ body:has(dialog[open]) .marquee-content{animation-play-state:paused}
 .connect-body:has([value="hiring"]:checked) .hiring,
 .connect-body:has([value="products"]:checked) .products,
 .connect-body:has([value="collaboration"]:checked) .collaboration {display:contents}
-.topic-resources {
-    grid-area:1/1/2/-1;display:flex;align-items:center;justify-content:center;
-    gap:1rem;min-height:6.8rem;padding-block:1rem;
-}
-.topic-resources a {
-    display:inline-flex;align-items:center;justify-content:center;
-    min-height:44px;color:#234e88;text-decoration:underline;text-decoration-thickness:1px;
-    text-underline-offset:.22rem;text-decoration-color:#86a3c6;
-    font-weight:600;font-size:.97rem;line-height:1.48;text-align:center;text-wrap:balance;
-}
-.topic-resources a:hover {color:#143865;text-decoration-color:currentColor}
-.topic-resources::before {content:"";width:1px;height:1.08rem;background:#a2b7d0;flex:none;order:1}
-.topic-resources a+a {order:2}
 .topic-email, .copy-contact {
     grid-row:2;min-width:0;min-height:3.06rem;
     display:flex;align-items:center;justify-content:center;gap:.58rem;
@@ -1560,14 +1547,25 @@ body:has(dialog[open]) .marquee-content{animation-play-state:paused}
 .copy-contact:hover {background:#f0f6fe;border-color:#6d91be}
 .connect [hidden] {display:none}
 .topic-results:has(.copy-contact[hidden]) {grid-template-columns:1fr}
-.email-fallback {display:block;text-align:center;color:#233f62;font-weight:500;margin-top:1rem;user-select:all;overflow-wrap:anywhere}
+.email-fallback {
+    grid-area:1/1/2/-1;justify-self:center;align-self:center;
+    padding:1.25rem .25rem;margin:.4rem 0;text-align:center;overflow-wrap:anywhere;
+    font-size:1.03rem;font-weight:600;line-height:1.45;color:#214c84;
+    text-underline-offset:.23rem;text-decoration-color:#96afd0;user-select:all;
+}
+.email-fallback:hover {text-decoration-color:currentColor}
+#contact:focus-visible {outline:3px solid #2159ae;outline-offset:4px}
+@supports not selector(:has(*)) {
+    .topic-options {display:none}
+    .topic-result {display:contents}
+    .topic-results {grid-template-columns:1fr;row-gap:.5rem}
+    .connect .topic-email, .connect .copy-contact {grid-area:auto/1}
+}
 @container connect (max-width:26rem) {
     .connect-banner {min-height:7.5rem}
     .connect-body {padding-bottom:1.25rem}
     .topic-options {grid-template-columns:.85fr .98fr 1.23fr;gap:.36rem}
     .topic-options label {min-height:5.5rem}
-    .topic-resources {min-height:5.65rem;gap:.67rem;padding-block:.62rem}
-    .topic-resources a {font-size:.92rem}
     .topic-email, .copy-contact {padding:.58rem .55rem;min-height:2.9rem;font-size:.92rem;gap:.4rem}
     .copy-contact {min-width:7.4rem}
 }
@@ -1577,7 +1575,6 @@ body:has(dialog[open]) .marquee-content{animation-play-state:paused}
     .topic-options {grid-template-columns:.8fr 1fr 1.42fr;gap:.25rem}
     .topic-options label {min-height:5.1rem}
     .topic-options span {overflow-wrap:anywhere}
-    .topic-resources {min-height:4.8rem}
     .connect-banner h2 {font-size:clamp(1.12rem,7.3cqi,1.5rem)}
     .connect .postmark {width:38%}
 }
@@ -1621,7 +1618,7 @@ body:has(dialog[open]) .marquee-content{animation-play-state:paused}
 @container catalog (max-width:36rem) {
     .portfolio-projects .portfolio-grid {grid-template-columns:1fr}
 }
-#skills, #featured-heading, #connect-title, #workshop-title {scroll-margin-top:6.45rem}
+#skills, #featured-heading, #contact, #connect-title, #workshop-title {scroll-margin-top:6.45rem}
 .home-projects .projects-header {
     display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.3rem;
     margin:0 0 1.1rem;
@@ -1695,12 +1692,16 @@ body:has(dialog[open]) .marquee-content{animation-play-state:paused}
 .lab-shots label {padding:.56rem .44rem;font-size:.91rem;border-radius:.52rem;line-height:1.27}
 .lab-shots .slide-caption, .lab-shots .gallery-note {margin-top:.28rem}
 .lab-shots .view-switch {top:auto;bottom:1rem}
-.workshop .lab-shots .slide-caption {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.lab-shots .slide-caption {min-block-size:2.9em;text-wrap:pretty}
+.shot-six:checked~.screen-six,.shot-six:checked~.caption-six {display:block}
 .lab-shots .view-switch:checked+label {color:#134787;background:#e0ebfd}
 @container gallery (max-width:25.5rem) {
    .lab-shots label {font-size:.875rem;flex-basis:29%}
    .lab-shots label:nth-of-type(n+4) {flex-basis:45%}
 }
+.lab-shots.six-shots label:nth-of-type(n) {flex:1 0 30%}
+.lab-shots.shortlist-shots .screen {background:#eff4fa}
+.shortlist-shots .screen img {aspect-ratio:1348/935}
 body:has(#lab-zoom[open]) {overflow:hidden}
 #lab-zoom {
     width:min(96vw,1320px,116dvh);max-height:96dvh;max-width:96vw;
@@ -1714,7 +1715,7 @@ body:has(#lab-zoom[open]) {overflow:hidden}
 }
 #lab-zoom .zoom-top strong {display:block;font-size:1.05rem;line-height:1.25}
 #lab-zoom small {display:block;color:#c8d7f2;font-size:.88rem}
-#lab-zoom img {display:block;margin:0;width:100%;height:auto;border:0;border-radius:0;max-width:none}
+#lab-zoom img {display:block;margin:0;width:100%;height:auto;border:0;border-radius:0;max-width:none;object-fit:contain;max-height:calc(96dvh - 10rem)}
 .zoom-controls {display:flex;gap:.36rem;padding:.55rem .75rem;flex-wrap:wrap;justify-content:center}
 #lab-zoom button {
     background:transparent;color:#fff;cursor:pointer;
@@ -1729,9 +1730,10 @@ body:has(#lab-zoom[open]) {overflow:hidden}
     .zoom-controls {gap:.35rem}
     #lab-zoom button {font-size:.9rem;padding:.48rem .72rem}
     .zoom-controls button {flex:1 0 28%}
-    .zoom-controls button:nth-child(n+4) {flex-basis:44%}
+    .zoom-controls:has(button:nth-child(5):last-child) button:nth-child(n+4) {flex-basis:44%}
 }
 @media(max-height:40rem) {
+   #lab-zoom img {max-height:none}
    #lab-zoom .zoom-top {position:sticky;top:0;background:#111f3d}
 }
 @media print { .connect, .lab-shots .enlarge {display:none} }
@@ -1754,21 +1756,6 @@ body:has(#lab-zoom[open]) {overflow:hidden}
 }
 @media(max-width:52rem) {
     .home-projects {margin-top:.7rem}
-}
-/* Preserve a manual way to use the address when clipboard access is unavailable. */
-.contact-email {display:flex;align-items:stretch;gap:.35rem;max-width:100%}
-.contact-email .gv-solid {flex:1;min-width:0;overflow-wrap:anywhere}
-.contact-email .copy-contact {position:relative;display:grid;place-items:center;min-width:3rem;min-height:3rem;padding:.33rem;}
-.contact-email .copy-contact[hidden] {display:none}
-.contact-email .copy-contact svg {width:1.23rem;height:1.23rem;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
-.contact-email .copy-contact:focus-visible {outline:3px solid #2159ae;outline-offset:2px}
-.contact-email .copy-contact:not(.tip-dismissed):is(:focus-visible,:hover,[data-copied]) .ui-tip {display:block;right:0;left:auto;line-height:1.3}
-.contact-email .copy-contact .ui-tip {font-weight:600;left:auto;right:0;max-width:11rem;}
-.contact-email .copy-contact .ui-tip::after {left:auto;right:.91rem}
-.contact-email .gv-solid:focus-visible {outline:3px solid #2159ae;outline-offset:3px}
-.gv-contact .gv-kicker {font-size:.875rem}
-@media(max-width:24rem) {
-    .contact-email .gv-solid {padding-inline:.45rem;gap:.31rem;font-size:.94rem}
 }
 .project-display .featured-grid .project-card:nth-child(4) .icon-chip {background:#e0f3ed;color:#19644c;border-color:#b8ddd1}
 .explore-band {border-bottom:none}

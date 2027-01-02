@@ -19,7 +19,7 @@ PAGES = (
     "certs.html",
     "projects.html",
     "blog.html",  # Old bookmarks now lead to the homepage.
-    "contact.html",
+    "contact.html",  # Old contact links go straight to the homepage panel.
     "project-ai-collaboration.html",
     "project-catalogiq.html",
     "project-cloud-workshop.html",
@@ -38,11 +38,17 @@ PAGES = (
     "resume.html",  # Compatibility link for the original site.
     "404.html",  # GitHub Pages serves this for unknown paths.
 )
-REDIRECTS = {"resume.html": "experience.html", "blog.html": "index.html"}
-IMAGES = (
-    "profile.jpg", "aws-cloud-practitioner.png", "comptia-itf.png",
-    "gap-practice.jpg", "gap-analytics.jpg", "gap-exams.jpg", "gap-knowledge.jpg", "gap-sync.jpg",
-)
+REDIRECTS = {"resume.html": "experience.html", "blog.html": "index.html",
+             "contact.html": "index.html#contact"}
+# Radio group, file prefix and ordered views. Home is a preview of GAP Lab only.
+GALLERIES = {
+    "index.html": ("workshop", "gap", ("practice", "analytics", "exams")),
+    "project-cloud-workshop.html": ("workshop", "gap", ("practice", "review", "exams", "session", "knowledge", "sync")),
+    "project-shortlist.html": ("shortlist", "shortlist", ("inbox", "position")),
+}
+GALLERY_FILES = tuple(sorted({f"{prefix}-{view}.jpg"
+                              for _, prefix, views in GALLERIES.values() for view in views}))
+IMAGES = ("profile.jpg", "aws-cloud-practitioner.png", "comptia-itf.png") + GALLERY_FILES
 LAB_REQUEST = "mailto:gval0209@gmail.com?subject=GAP%20Lab%20invitation%20request"
 RESUME_REQUEST = "mailto:gval0209@gmail.com?subject=Portfolio%20r%C3%A9sum%C3%A9%20request"
 CREDLY = "https://www.credly.com/users/gilbson-val"
@@ -56,22 +62,19 @@ EXTERNAL_LINKS = {
 
 STYLES = ("style.css", "polish.css", "pages.css", "portrait.css")
 PUBLIC_FILES = PAGES + STYLES + ("site.js",) + IMAGES
-GALLERY = ("practice", "analytics", "exams", "knowledge", "sync")
-GALLERY_FILES = [f"gap-{view}.jpg" for view in GALLERY]
-GALLERIES = {"index.html", "project-cloud-workshop.html"}
-VERSION = "v3.2"
+VERSION = "v3.3"
 
 
 def asset_versions(root):
     """Use the same URL for unchanged content and a new one after an edit."""
     return {
         name: hashlib.sha256((root / name).read_bytes()).hexdigest()[:12]
-        for name in STYLES + ("site.js",)
+        for name in STYLES + ("site.js",) + GALLERY_FILES
     }
 
 
 def refresh_assets(root):
-    """Update only references to local styles and scripts in the public pages."""
+    """Refresh local CSS, JavaScript and gallery image references together."""
     versions = asset_versions(root)
     names = "|".join(re.escape(name) for name in versions)
     pattern = re.compile(rf'((?:href|src)="/?)({names})(?:\?v=[a-f0-9]+)?"')
@@ -125,6 +128,12 @@ class Page(HTMLParser):
         self.selected = []
         self.enlarge = []
         self.images = []
+        self.captions = {}
+        self.caption = None
+        self.topics = []
+        self.topic_emails = []
+        self.contact_address = 0
+        self.galleries = 0
         self.credly_links = 0
         self.bio_links = 0
         self.employers = set()
@@ -206,18 +215,32 @@ class Page(HTMLParser):
         if self.name == "index.html":
             if {"work-panel", "work-jump", "employer", "career-role"} & set(classes):
                 self.fail("work history belongs on the experience page")
+        if "lab-shots" in classes:
+            self.galleries += 1
+        if tag == "p" and "slide-caption" in classes:
+            if not identifier:
+                self.fail("screenshot caption needs an ID")
+            self.caption = identifier
+            self.captions[identifier] = ""
+        if tag == "a" and "topic-email" in classes:
+            self.topic_emails.append(fields.get("href"))
+        if tag == "a" and "email-fallback" in classes and fields.get("href") == CONTACT and "hidden" not in fields:
+            self.contact_address += 1
         if tag == "input":
-            if fields.get("type") != "radio" or fields.get("name") not in {"topic", "workshop-screen"}:
+            if fields.get("type") != "radio" or fields.get("name") not in {"topic", "workshop-screen", "shortlist-screen"}:
                 self.fail("unexpected input on a static site")
-            if fields["name"] == "workshop-screen":
-                value = fields.get("value")
-                if (self.name not in GALLERIES or "view-switch" not in classes or
-                        identifier != f"workshop-{value}" or fields.get("aria-describedby") != f"{identifier}-note"):
+            value = fields.get("value")
+            if fields["name"] == "topic":
+                self.topics.append((value, "checked" in fields))
+            else:
+                group = fields["name"].removesuffix("-screen")
+                if (self.name not in GALLERIES or group != GALLERIES[self.name][0] or "view-switch" not in classes or
+                        identifier != f"{group}-{value}" or fields.get("aria-describedby") != f"{identifier}-note"):
                     self.fail("invalid screenshot controls")
                 self.screen_controls.append(value)
                 if "checked" in fields:
                     self.selected.append(value)
-        if tag == "label" and fields.get("for", "").startswith("workshop-"):
+        if tag == "label" and fields.get("for", "").startswith(("workshop-", "shortlist-")):
             self.screen_labels.append(fields["for"])
         if tag == "article" and "project-card" in classes:
             self.cards += 1
@@ -233,6 +256,8 @@ class Page(HTMLParser):
             if tag == "div" and "tile-front" in classes:
                 self.card["front"] += 1
             if tag == "details" and "tile-disclosure" in classes:
+                if fields.get("name") != "portfolio-project" or "open" in fields:
+                    self.fail("project cards must share one closed disclosure group")
                 self.card["details"] += 1
             if tag == "summary" and "tile-toggle" in classes and identifier:
                 self.card["toggle"] += 1
@@ -271,9 +296,17 @@ class Page(HTMLParser):
             if tag == "img" and not fields.get("alt"):
                 self.fail("missing portrait description or image alternative")
             if tag == "img" and asset in GALLERY_FILES:
+                if self.name not in GALLERIES or not asset.startswith(GALLERIES[self.name][1] + "-"):
+                    self.fail("unexpected project screenshot")
                 self.images.append(asset)
 
+    def handle_data(self, data):
+        if self.caption:
+            self.captions[self.caption] += data
+
     def handle_endtag(self, tag):
+        if tag == "p":
+            self.caption = None
         if tag == "details":
             self.summary_id = None
         if tag == "article" and self.card is not None:
@@ -299,8 +332,10 @@ class Page(HTMLParser):
             return
         if href == CONTACT or href in {CONTACT + "?subject=" + topic for topic in TOPICS}:
             return
-        if self.name in GALLERIES and href in GALLERY_FILES and "enlarge" in fields.get("class", "").split():
-            self.enlarge.append(href)
+        if self.name in GALLERIES and url.path in GALLERY_FILES and "enlarge" in fields.get("class", "").split():
+            if href != f"{url.path}?v={self.versions[url.path]}":
+                self.fail("check screenshot enlargement links")
+            self.enlarge.append(url.path)
             return
         if url.scheme or url.netloc or url.query or href.strip() in {"", "#"} or href.startswith("//"):
             self.fail(f"invalid destination: {href!r}")
@@ -321,13 +356,18 @@ class Page(HTMLParser):
 
 
 def check_gallery(page):
-    if (page.screen_controls != list(GALLERY) or
-            page.screen_labels != [f"workshop-{view}" for view in GALLERY] or "lab-zoom" not in page.ids):
+    group, prefix, views = GALLERIES[page.name]
+    files = [f"{prefix}-{view}.jpg" for view in views]
+    labels = [f"{group}-{view}" for view in views]
+    if (page.screen_controls != list(views) or page.screen_labels != labels or "lab-zoom" not in page.ids):
         raise SiteError(f"{page.name}: check screenshot controls and labels")
-    if len(page.selected) != 1 or page.images != GALLERY_FILES + [f"gap-{page.selected[0]}.jpg"]:
+    if len(page.selected) != 1 or page.images != files + [f"{prefix}-{page.selected[0]}.jpg"]:
         raise SiteError(f"{page.name}: selected screenshot must match the visible figure and zoom image")
-    if page.enlarge != GALLERY_FILES:
+    if page.enlarge != files:
         raise SiteError(f"{page.name}: check screenshot enlargement links")
+    if list(page.captions) != [f"{label}-note" for label in labels] or not all(
+            caption.strip() for caption in page.captions.values()):
+        raise SiteError(f"{page.name}: each screenshot needs a caption")
 
 
 def check_site(root):
@@ -355,7 +395,7 @@ def check_site(root):
             raise SiteError(f"{name}: review or retired content")
         if source.count(f"</span> {VERSION}</span>") != 1:
             raise SiteError(f"{name}: expected release version {VERSION}")
-        if pages[name].footers != 1 or pages[name].requests != (2 if name in {"index.html", "contact.html"} else 1):
+        if pages[name].footers != 1 or pages[name].requests != (2 if name == "index.html" else 1):
             raise SiteError(f"{name}: check shared footer and email request links")
         if pages[name].credly_links != int(name == "certs.html"):
             raise SiteError(f"{name}: keep one Credly profile link on Certifications")
@@ -364,6 +404,9 @@ def check_site(root):
                 if name == "certs.html" else r'<a\b[^>]*href="certs.html"[^>]*>Certifications</a>')
         if not menu or not re.search(link, menu[1]):
             raise SiteError(f"{name}: use the full Certifications label in the main menu")
+        target = "#contact" if name == "index.html" else "index.html#contact"
+        if f'<a href="{target}">Contact</a>' not in menu[1]:
+            raise SiteError(f"{name}: Contact must go directly to the homepage panel")
     catalog = pages["projects.html"]
     if (catalog.cards, catalog.slate_cards, len(catalog.entries)) != (15, 9, 15):
         raise SiteError("Expected 15 projects with overviews, including 9 slate cards")
@@ -371,6 +414,9 @@ def check_site(root):
     if destinations != {name for name in PAGES if name.startswith("project-")}:
         raise SiteError("Expected a distinct overview for each project")
     home = pages["index.html"]
+    if (home.topics != [("hiring", True), ("products", False), ("collaboration", False)] or
+            home.topic_emails != [CONTACT + "?subject=" + topic for topic in TOPICS] or home.contact_address != 1):
+        raise SiteError("Check contact choices, email subjects and visible address")
     if (home.cards, home.slate_cards, len(home.entries), home.bio_links) != (4, 1, 6, 1):
         raise SiteError("Expected four project cards, one featured gallery and one About link")
     if (home.skills, home.skill_controls, len(home.skill_links)) != (5, 5, 5):
@@ -381,6 +427,8 @@ def check_site(root):
     if (("project-cloud-workshop.html", "via-certs"), "open-cloud-workshop") not in pages["certs.html"].entries:
         raise SiteError("Certifications must link to the GAP Lab overview")
     for name, page in pages.items():
+        if page.galleries != int(name in GALLERIES):
+            raise SiteError(f"{name}: unexpected gallery count")
         if page.lab_links != int(name == "project-cloud-workshop.html"):
             raise SiteError(f"{name}: check GAP Lab invitation link")
     entries = [dest for page in pages.values() for dest, _ in page.entries]
@@ -391,6 +439,10 @@ def check_site(root):
         expected = [f"0; url={REDIRECTS[name]}"] if name in REDIRECTS else []
         if page.redirects != expected:
             raise SiteError(f"{name}: unexpected or missing redirect")
+        if name in REDIRECTS:
+            dest = urlsplit(REDIRECTS[name])
+            if page.links != [(dest.path, dest.fragment)]:
+                raise SiteError(f"{name}: fallback link must match redirect")
         if name not in REDIRECTS and page.headings != 1:
             raise SiteError(f"{name}: expected exactly one main heading")
         page.check_policy()
@@ -440,7 +492,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="New directory for the verified site")
     parser.add_argument("--refresh-assets", action="store_true",
-                        help="Update stylesheet and script versions before validation")
+                        help="Update stylesheet, script and gallery image versions before validation")
     args = parser.parse_args()
     try:
         if args.refresh_assets:
