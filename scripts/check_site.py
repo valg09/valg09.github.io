@@ -40,10 +40,11 @@ PAGES = (
 )
 REDIRECTS = {"resume.html": "experience.html", "blog.html": "index.html",
              "contact.html": "index.html#contact"}
-# Radio group, file prefix and ordered views. Home is a preview of GAP Lab only.
+# Home and the project page share the entire GAP Lab gallery.
+GAP_GALLERY = ("workshop", "gap", ("practice", "analytics", "review", "exams", "session", "knowledge", "sync"))
 GALLERIES = {
-    "index.html": ("workshop", "gap", ("practice", "analytics", "exams")),
-    "project-cloud-workshop.html": ("workshop", "gap", ("practice", "review", "exams", "session", "knowledge", "sync")),
+    "index.html": GAP_GALLERY,
+    "project-cloud-workshop.html": GAP_GALLERY,
     "project-shortlist.html": ("shortlist", "shortlist", ("inbox", "position")),
 }
 GALLERY_FILES = tuple(sorted({f"{prefix}-{view}.jpg"
@@ -62,7 +63,7 @@ EXTERNAL_LINKS = {
 
 STYLES = ("style.css", "polish.css", "pages.css", "portrait.css")
 PUBLIC_FILES = PAGES + STYLES + ("site.js",) + IMAGES
-VERSION = "v3.3"
+VERSION = "v3.4"
 
 
 def asset_versions(root):
@@ -134,6 +135,9 @@ class Page(HTMLParser):
         self.topic_emails = []
         self.contact_address = 0
         self.galleries = 0
+        self.sections = []
+        self.training = False
+        self.project_grid_seen = False
         self.credly_links = 0
         self.bio_links = 0
         self.employers = set()
@@ -204,6 +208,21 @@ class Page(HTMLParser):
         if tag == "h1":
             self.headings += 1
         classes = fields.get("class", "").split()
+        if tag == "section":
+            self.sections.append(identifier or fields.get("aria-labelledby"))
+        if self.name == "certs.html" and identifier == "aws-labs":
+            if tag != "section" or "lab-training" not in classes:
+                self.fail("AWS training must be a static section")
+            self.training = True
+        if self.training and (tag in {"details", "summary", "a", "button", "input"} or
+                              fields.get("role") in {"button", "link"} or "tabindex" in fields):
+            self.fail("AWS training must be plain text")
+        if self.name == "index.html":
+            if "featured-grid" in classes:
+                self.project_grid_seen = True
+            if "lab-shots" in classes and (self.sections != ["gap-lab"] or
+                                           not self.project_grid_seen or self.cards != 4):
+                self.fail("GAP Lab needs a separate section after the featured projects")
         if tag == "details" and "skill-row" in classes:
             self.skills += 1
         if tag == "summary" and (identifier or "").startswith("skill-"):
@@ -305,6 +324,11 @@ class Page(HTMLParser):
             self.captions[self.caption] += data
 
     def handle_endtag(self, tag):
+        if tag == "section":
+            if not self.sections:
+                self.fail("unexpected section closing tag")
+            if self.sections.pop() == "aws-labs":
+                self.training = False
         if tag == "p":
             self.caption = None
         if tag == "details":
@@ -393,6 +417,8 @@ def check_site(root):
                      r"via-writing|via-story|review-only|overview-lead|overview-note|site-story-section|"
                      r"request-dialog|chatgpt\.site|blog\.html|reading-pair|coming up|>Writing<", source, re.I):
             raise SiteError(f"{name}: review or retired content")
+        if name in GALLERIES and re.search(r"sample\s+data", source, re.I):
+            raise SiteError(f"{name}: remove the sample data label")
         if source.count(f"</span> {VERSION}</span>") != 1:
             raise SiteError(f"{name}: expected release version {VERSION}")
         if pages[name].footers != 1 or pages[name].requests != (2 if name == "index.html" else 1):
@@ -461,6 +487,11 @@ def check_site(root):
         raise SiteError("Experience must remain accessible from Home")
     for name in GALLERIES:
         check_gallery(pages[name])
+    workshop = pages["project-cloud-workshop.html"]
+    if home.captions != workshop.captions or home.selected != workshop.selected:
+        raise SiteError("GAP Lab captions and starting image must match on both pages")
+    if home.skill_links.get("skill-aws") != "certs.html#aws-labs" or "training-title" not in pages["certs.html"].ids:
+        raise SiteError("AWS training must link to the text on Certifications")
     reached = {"index.html"}
     pending = ["index.html"]
     while pending:

@@ -61,6 +61,36 @@ class PortfolioChecks(unittest.TestCase):
         with self.assertRaisesRegex(SiteError, "screenshot controls"):
             check_site(self.root)
 
+    def test_gap_lab_is_separate_from_projects(self):
+        self.change("index.html", 'id="gap-lab"', 'id="other-section"')
+        with self.assertRaisesRegex(SiteError, "separate section"):
+            check_site(self.root)
+
+    def test_all_gap_views_and_captions_match(self):
+        for page in ("index.html", "project-cloud-workshop.html"):
+            source = (self.root / page).read_text()
+            for view in ("practice", "analytics", "review", "exams", "session", "knowledge", "sync"):
+                self.assertEqual(source.count(f'for="workshop-{view}"'), 1)
+        self.change("index.html", 'id="workshop-sync-note" class="slide-caption caption-seven">',
+                    'id="workshop-sync-note" class="slide-caption caption-seven">Mismatch. ')
+        with self.assertRaisesRegex(SiteError, "captions and starting image"):
+            check_site(self.root)
+
+    def test_no_gallery_boilerplate_in_zoom(self):
+        self.change("project-cloud-workshop.html", '<small id="zoom-note">', '<small id="zoom-note">Sample data ')
+        with self.assertRaisesRegex(SiteError, "sample data label"):
+            check_site(self.root)
+
+    def test_aws_training_is_not_a_disclosure(self):
+        self.change("certs.html", '<section class="lab-training"', '<details class="lab-training"')
+        with self.assertRaisesRegex(SiteError, "static section"):
+            check_site(self.root)
+
+    def test_aws_training_has_no_interactive_controls(self):
+        self.change("certs.html", '<h2 id="training-title">', '<button>Hide</button><h2 id="training-title">')
+        with self.assertRaisesRegex(SiteError, "must be plain text"):
+            check_site(self.root)
+
     def test_selected_screen_matches_visible_image(self):
         self.change("index.html", 'value="analytics" checked', 'value="analytics"')
         with self.assertRaisesRegex(SiteError, "visible figure"):
